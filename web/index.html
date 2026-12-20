@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kürsü: Hâkim simülasyonu</title>
-<meta name="claude:search" content="Türk ceza hukukuyla oynanan eğitici bir hâkim simülasyonu oyunu. Oyuncu kürsüye oturur; savcı ve avukatı dinler, delilleri değerlendirir, itirazlara karar verir, tanık sorgular ve TCK ile CMK maddelerine göre hüküm kurar. Nasreddin Hoca, Karagöz ile Hacivat, Hezarfen ve Keloğlan gibi tarihi ve mizahi davalar, Yargıtay incelemesi, gazete manşetleri, kariyer puanı ve hukuk testi içerir. Mahkeme oyunu, adliye simülasyonu, hukuk öğrenme oyunu.">
+<meta name="claude:search" content="Türk ceza hukukuyla oynanan eğitici bir hâkim simülasyonu. Oyuncu kürsüye oturur; savcı ve avukatı dinler, delilleri ayıklar, itirazlara karar verir ve sanığa, tanıklara, savcıya ve avukata kendi sorularını serbestçe sorar, cevaplar yapay zekâyla canlı üretilir. Koyu ahşap ve bordo bir mahkeme salonu sahnesi, Nasreddin Hoca, Karagöz ile Hacivat, Hezarfen ve Keloğlan davaları, TCK ve CMK maddeleri, Yargıtay incelemesi, gazete manşetleri ve yeni dava üretici içerir. Mahkeme oyunu, adliye simülasyonu, hukuk öğrenme oyunu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1445,7 +1445,10 @@ app.addEventListener('input',e=>{if(e.target.id==='fq'){S.fdraft=e.target.value;
 app.addEventListener('keydown',e=>{if(e.target.id==='fq'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('fsend')?.click()}});
 document.getElementById('fab').onclick=()=>{document.getElementById('desk')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('fq')?.focus({preventScroll:true}),400)};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
-render();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>{const c=JSON.parse(JSON.stringify(S));c.free=(c.free||[]).filter(f=>!f.pending);if(c.gen)c.gen=null;if(c.rev?.busy)c.rev=null;return c});
+const boot=d=>{if(d&&d.v&&(d.v!=='case'||CASES.some(c=>c.id===d.cid)))S=d;render()};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
 AI.init().then(()=>{if(S.v==='home'||(S.v==='case'&&S.step===2)){S.keepScroll=1;render()}});
 }
 </script>

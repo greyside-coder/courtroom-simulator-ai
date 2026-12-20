@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kürsü: Hâkim simülasyonu</title>
+<meta name="claude:search" content="Türk ceza hukukuyla oynanan eğitici bir hâkim simülasyonu oyunu. Oyuncu kürsüye oturur; savcı ve avukatı dinler, delilleri değerlendirir, itirazlara karar verir, tanık sorgular ve TCK ile CMK maddelerine göre hüküm kurar. Nasreddin Hoca, Karagöz ile Hacivat, Hezarfen ve Keloğlan gibi tarihi ve mizahi davalar, Yargıtay incelemesi, gazete manşetleri, kariyer puanı ve hukuk testi içerir. Mahkeme oyunu, adliye simülasyonu, hukuk öğrenme oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#120c0b;--bg2:#1a1110;
+--ink:#f4ece4;--mute:#bba99d;
+--line:#3d2b25;--line2:#5a4036;
+--panel:#1f1513;--panel2:#281b18;
+--red:#9b1c31;--red2:#e0566a;--redsoft:#3a171d;
+--wood:#6b3d26;--wood2:#2b1811;--wood3:#8a5636;
+--gold:#e8b04a;--gold2:#ffd27a;--goldsoft:#3a2c14;
+--green:#1f7a4d;--green2:#5fd39a;--greensoft:#14332a;
+--bad:#ff8a7e;--badsoft:#3c1c1a;
+--shadow:0 10px 30px rgba(0,0,0,.45);
+--serif:"Fraunces",Georgia,serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#2a1512 0,transparent 70%),var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);line-height:1.1;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(38px,7vw,68px);font-weight:800}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:21px;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* üst çubuk */
+header.top{background:rgba(18,12,11,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header.top .wrap{display:flex;align-items:center;gap:8px;min-height:62px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:24px;background:none;border:0;padding:6px 0;color:var(--ink);margin-right:auto}
+.brand svg{width:34px;height:34px}
+.tb{background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tb:hover{border-color:var(--gold);color:var(--gold2)}
+.tb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:7px;vertical-align:1px}
+.tb .dot.on{background:var(--green2);box-shadow:0 0 0 4px rgba(95,211,154,.18)}
+/* kahraman */
+.hero{padding:34px 0 46px;position:relative}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.hero .kick{display:inline-flex;gap:8px;align-items:center;color:var(--gold2);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;margin-bottom:12px}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p{font-size:19px;max-width:56ch;color:#e6d8cc}
+.hero .scene{border-radius:22px;overflow:hidden;box-shadow:var(--shadow),0 0 0 1px var(--line2);background:#2a1710}
+.hero .scene svg{width:100%;height:auto;display:block}
+@media(max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr)}.hero .scene{order:-1}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font-family:var(--serif);font-size:24px;line-height:1.15}
+.stat span{font-size:14px;color:var(--mute)}
+.meter{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:9px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:6px}
+.feat div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.feat b{display:block;font-family:var(--serif);font-size:18px;margin-bottom:4px;color:var(--gold2)}
+.feat p{margin:0;font-size:15.5px;color:var(--mute)}
+section{padding:40px 0}
+.sechd{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.sechd p{margin:0}
+/* dava kartları */
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:0;display:flex;flex-direction:column;text-align:left;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
+.cases .card:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:var(--shadow)}
+.card .cover{height:110px;position:relative;display:flex;align-items:flex-end;padding:12px 16px;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.card .cover .seal{position:absolute;right:14px;top:12px;width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.22);display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:22px;color:#fff;border:2px solid rgba(255,255,255,.35)}
+.card .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .era{font-size:14px;color:var(--mute)}
+.card h3{margin:0}
+.card p{margin:0;font-size:16px;color:#e2d4c8}
+.card .go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.tag.g{background:rgba(31,122,77,.55)}
+.tag.ai{background:rgba(232,176,74,.3);border-color:var(--gold)}
+.card.gen{border-style:dashed;border-color:var(--line2);background:transparent;justify-content:center;align-items:flex-start;padding:20px;gap:10px}
+.card.gen .body{padding:0}
+/* butonlar */
+.btn{background:var(--red);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:700;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.btn.alt:hover{border-color:var(--gold)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1a10}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.note{font-size:14.5px;color:var(--mute)}
+.lw{border:0;background:var(--redsoft);color:#ffb3bd;font-weight:700;border-radius:6px;padding:0 6px;font-size:.92em;cursor:pointer;white-space:nowrap}
+.lw:hover{text-decoration:underline}
+/* dava ekranı */
+.casehead{background:linear-gradient(180deg,#2b1610,#1a0f0c);border-bottom:1px solid var(--line);padding:20px 0 14px}
+.casehead .era{color:var(--mute);font-size:15px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none;counter-reset:st}
+.steps button{flex:none;border:1px solid var(--line2);background:transparent;color:var(--ink);border-radius:99px;padding:7px 14px;font-size:15px;min-height:40px}
+.steps button.on{background:var(--gold);color:#2a1a10;border-color:var(--gold);font-weight:700}
+.steps button.done{background:var(--panel2);border-color:var(--line2)}
+.steps button[disabled]{opacity:.35}
+.pane{max-width:900px;margin:0 auto;padding:26px 20px 70px}
+.pane.wide{max-width:1240px}
+.doc{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-bottom:16px;position:relative}
+.doc.paperish{background:#f6efe2;color:#2a1d16;border-color:#d8c9b0}
+.doc.paperish h3{color:#7a1626}.doc.paperish dt{color:#7a6252}.doc.paperish .lw{background:#f0d5d9;color:#7a1626}
+.doc h3{color:var(--gold2)}
+.doc dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;margin:0}
+.doc dt{color:var(--mute)}.doc dd{margin:0;font-weight:600}
+.stamp{position:absolute;right:18px;top:16px;transform:rotate(8deg);border:3px solid #a3192c;color:#a3192c;font-family:var(--serif);font-weight:800;padding:2px 10px;border-radius:8px;font-size:14px;letter-spacing:.08em;opacity:.8}
+@media(max-width:520px){.doc dl{grid-template-columns:minmax(0,1fr)}.doc dd{margin-bottom:6px}.stamp{display:none}}
+.ev{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;background:var(--panel)}
+.ev .ic{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--wood3),var(--wood));display:grid;place-items:center}
+.ev .ic svg{width:30px;height:30px}
+.ev h4{margin:0 0 4px;font-size:18px}
+.ev p{margin:0 0 10px;font-size:16px;color:#e2d4c8}
+.pick{display:flex;gap:8px;flex-wrap:wrap}
+.pick button{border:1px solid var(--line2);background:var(--bg2);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.pick button:hover:not([disabled]){border-color:var(--gold)}
+.pick button.on.y{border-color:var(--green2);background:var(--greensoft)}
+.pick button.on.n{border-color:var(--bad);background:var(--badsoft)}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-size:16px;border-left:4px solid transparent}
+.fb.ok{background:var(--greensoft);border-color:var(--green2)}
+.fb.no{background:var(--badsoft);border-color:var(--bad)}
+.fb.mid{background:var(--goldsoft);border-color:var(--gold)}
+/* duruşma düzeni */
+.court{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
+@media(max-width:980px){.court{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line2);background:linear-gradient(180deg,#3b2217 0,#2a170f 55%,#1d100b 100%);padding:14px 12px 12px;margin-bottom:16px;box-shadow:var(--shadow)}
+.stage .motto{text-align:center;font-family:var(--serif);font-weight:700;color:#f0dcc0;letter-spacing:.14em;font-size:13px;opacity:.85;margin-bottom:6px}
+.bench,.floor{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.bench{padding-bottom:10px;border-bottom:8px solid #7a4a30;margin:0 4% 12px;border-radius:0 0 6px 6px}
+.seat{background:none;border:0;padding:4px 2px;width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#f0dcc0;transition:transform .2s}
+.seat svg{width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.25);border:3px solid transparent;transition:border-color .2s,box-shadow .2s,transform .2s}
+.seat span{font-size:12.5px;font-weight:700;line-height:1.15;text-align:center}
+.seat small{font-size:11.5px;opacity:.7;text-align:center;line-height:1.1}
+.seat.speaking svg{border-color:var(--gold);box-shadow:0 0 0 6px rgba(232,176,74,.22),0 0 24px rgba(232,176,74,.5);transform:translateY(-3px) scale(1.06)}
+.seat.target svg{border-color:#7fd1ff;box-shadow:0 0 0 5px rgba(127,209,255,.25)}
+.seat:hover svg{border-color:var(--line2)}
+.seat[disabled]{cursor:default}
+.order{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:#e8d6c2;flex-wrap:wrap}
+.order .bar{flex:1 1 140px;height:8px;border-radius:8px;background:rgba(0,0,0,.35);overflow:hidden}
+.order .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9384d,var(--gold))}
+.phase{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 14px}
+.phase span{flex:none;font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.phase span.on{border-color:var(--gold);color:var(--gold2);background:var(--goldsoft)}
+.phase span.done{color:var(--ink);border-color:var(--line2)}
+.log{display:flex;flex-direction:column;gap:12px}
+.say{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:start}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:800;color:#fff;font-size:15px;border:3px solid;overflow:hidden}
+.av svg{width:100%;height:100%}
+.bub{background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 14px}
+.bub b{display:block;font-size:13.5px;color:var(--mute);font-weight:700;letter-spacing:.01em}
+.say.hakim .bub{background:var(--redsoft);border-color:#5a2530}
+.say.free .bub{border-color:#2f5a72;background:#132631}
+.say.free.q .bub{background:var(--redsoft);border-color:#5a2530}
+.say.crowd .bub{background:transparent;border-style:dashed;font-style:italic}
+.ai-badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--goldsoft);color:var(--gold2);margin-left:6px;vertical-align:1px;letter-spacing:.03em}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--gold)}
+@keyframes blink{50%{opacity:0}}
+.thinking{display:inline-flex;gap:4px}.thinking i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bob 1s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes bob{50%{transform:translateY(-4px);opacity:.5}}
+.objbox{border:2px solid var(--red2);border-radius:18px;padding:16px;background:linear-gradient(180deg,#2a1216,var(--panel))}
+.objbox .big{font-family:var(--serif);font-weight:800;font-size:26px;color:var(--red2);margin-bottom:6px;letter-spacing:.02em}
+.objbox.q{border-color:var(--line2);background:var(--panel)}
+.objbox.q .big{color:var(--gold2);font-size:19px}
+.objbox.evt{border-color:var(--gold);background:linear-gradient(180deg,#2c2210,var(--panel))}
+.objbox.evt .big{color:var(--gold2);font-size:20px}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.choices button{text-align:left;border:1px solid var(--line2);background:var(--bg2);border-radius:12px;padding:11px 14px;min-height:44px}
+.choices button:hover:not([disabled]){border-color:var(--gold)}
+.choices button.on{border-color:var(--gold);background:var(--goldsoft)}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.row2 .btn{flex:1 1 140px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.gavel{display:inline-flex;align-items:center;gap:8px}
+.gavel svg{width:22px;height:22px}
+/* serbest sorgu masası */
+.desk{position:sticky;top:78px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.desk h3{margin:0 0 2px;font-size:20px}
+.desk .sub{font-size:14px;color:var(--mute);margin:0 0 12px}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.who button{border:1px solid var(--line2);background:var(--bg2);border-radius:99px;padding:6px 12px 6px 6px;min-height:40px;display:inline-flex;align-items:center;gap:7px;font-size:14.5px;font-weight:600}
+.who button i{width:26px;height:26px;border-radius:50%;display:inline-block;overflow:hidden;border:2px solid}
+.who button i svg{width:100%;height:100%;display:block}
+.who button.on{border-color:#7fd1ff;background:#132631}
+.desk textarea{width:100%;min-height:92px;resize:vertical;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--ink)}
+.desk .sug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.desk .sug button{font-size:13.5px;border:1px dashed var(--line2);background:transparent;border-radius:10px;padding:5px 9px;color:#dccbbd;text-align:left}
+.desk .sug button:hover{border-color:var(--gold);color:var(--gold2)}
+.desk .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.desk .meterrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;color:var(--mute);margin-top:12px}
+.desk .meterrow .meter{margin:0}
+.clues{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.clues h4{margin:0 0 6px;font-size:14px;color:var(--gold2);letter-spacing:.06em;text-transform:uppercase}
+.clues ul{margin:0;padding-left:1.1em;font-size:14.5px}
+.clues li{margin-bottom:4px}
+.aiinfo{font-size:13px;color:var(--mute);margin-top:10px;display:flex;gap:6px;align-items:center}
+@media(max-width:980px){.desk{position:static}}
+.fab{position:fixed;right:16px;bottom:16px;z-index:15;display:none;box-shadow:var(--shadow)}
+@media(max-width:980px){.fab.show{display:inline-flex}}
+/* hüküm */
+.charge{border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:18px;background:var(--panel)}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin-top:8px;background:var(--bg2);cursor:pointer}
+.opt input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--gold)}
+.opt.on{border-color:var(--gold);background:var(--goldsoft)}
+.pen{margin-top:14px;padding:16px;border-radius:14px;background:var(--bg2);border:1px dashed var(--line2)}
+.pen input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.sent{font-family:var(--serif);font-weight:800;font-size:28px;color:var(--gold2)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--gold);margin-top:2px}
+.scale{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.gerekce textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);resize:vertical}
+/* sonuç */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;background:linear-gradient(135deg,#6e1424,#9b1c31 60%,#b8434f);color:#fff;border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+.ring{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:34px}
+.paper{background:#f6efe2;color:#1d1412;border:1px solid #d8c9b0;border-radius:6px;padding:16px 18px;margin:18px 0;box-shadow:0 6px 0 #c9b796,var(--shadow);transform:rotate(-.6deg)}
+.paper .mast{font-family:var(--serif);font-weight:800;font-size:15px;border-bottom:3px double #1d1412;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.paper .hl{font-family:var(--serif);font-weight:800;font-size:clamp(22px,4vw,32px);line-height:1.08}
+.yarg{display:flex;align-items:center;gap:14px;border-radius:16px;padding:14px 18px;margin:16px 0;font-weight:700;border:1px solid var(--line2)}
+.yarg .st{font-family:var(--serif);font-size:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+ul.rev{padding-left:1.1em}ul.rev li{margin-bottom:8px}
+/* çekmece ve pencereler */
+.drawer{position:fixed;inset:0;z-index:50;display:none}
+.drawer.open{display:block}
+.drawer .sh{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.drawer .in{position:absolute;right:0;top:0;bottom:0;width:min(540px,100%);background:var(--bg2);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.5);border-left:1px solid var(--line2)}
+.drawer .hd{background:linear-gradient(135deg,#6e1424,#9b1c31);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
+.drawer .hd h2{margin:0;font-size:22px;flex:1}
+.drawer input,.modal input,.modal select{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);width:100%;background:var(--bg);color:var(--ink)}
+.drawer .bd{overflow-y:auto;padding:14px 16px 40px}
+.law{border-bottom:1px solid var(--line);padding:12px 0}
+.law.hi{background:var(--goldsoft);margin:0 -16px;padding:12px 16px}
+.law b{color:#ffb3bd}
+.law p{margin:4px 0 0;font-size:16px}
+.x{background:rgba(255,255,255,.15);border:0;color:#fff;width:44px;height:44px;border-radius:10px;font-size:22px}
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.modal .sh{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.modal .in{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--bg2);border:1px solid var(--line2);border-radius:20px;box-shadow:var(--shadow)}
+.modal .hd{padding:14px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.modal .hd h2{margin:0;font-size:22px;flex:1}
+.modal .hd .x{background:var(--panel2);color:var(--ink)}
+.modal .bd{padding:16px}
+.modal label{display:block;font-weight:600;margin:12px 0 6px}
+/* test */
+.qopt{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:8px;min-height:44px}
+.qopt:hover:not([disabled]){border-color:var(--gold)}
+.qopt.ok{border-color:var(--green2);background:var(--greensoft)}
+.qopt.no{border-color:var(--bad);background:var(--badsoft)}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.cast .card{flex-direction:row;align-items:center;gap:14px;padding:16px}
+.cast .card p{font-size:15.5px}
+.cast .av{width:64px;height:64px;flex:none;font-size:18px}
+main{min-height:70vh}
+footer{background:#0c0807;border-top:1px solid var(--line);color:#cdbcae;padding:26px 0;font-size:15px}
+footer a{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);color:var(--ink);padding:10px 16px;border-radius:12px;z-index:70;box-shadow:var(--shadow);max-width:min(560px,92vw)}
+@media(prefers-reduced-motion:no-preference){.anim,.anim .say,.anim .fb,.pane>.fb{animation:up .35s ease-out}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+ .shake{animation:shake .35s}@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <button class="brand" id="home" aria-label="Kürsü ana sayfa"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#9b1c31"/><g transform="rotate(-35 20 20)"><rect x="11" y="10" width="18" height="9" rx="3" fill="#e8b04a"/><rect x="18.5" y="18" width="3" height="14" rx="1.5" fill="#f4ece4"/></g></svg>Kürsü</button>
+  <button class="tb" id="openAI" title="Yapay zekâ ayarları"><i class="dot" id="aidot"></i><span id="ailbl">Yapay zekâ</span></button>
+  <button class="tb" id="openLaw">Mevzuat</button>
+  <button class="tb" id="openQuiz">Hukuk testi</button>
+</div></header>
+<main id="app"><p class="wrap" style="padding:30px 18px">Mahkeme kuruluyor…</p></main>
+<footer><div class="wrap">
+  <p><b>Eğitim amaçlıdır.</b> Davalar hayal ürünüdür ve halk anlatılarından, rivayetlerden esinlenir. Kanun maddeleri oyunda sade bir dille özetlenmiştir; gerçek bir uyuşmazlıkta güncel metin için <a href="https://www.mevzuat.gov.tr" target="_blank" rel="noopener">mevzuat.gov.tr</a> adresine bakın ve bir avukata danışın. Madde özetleri Aralık 2026 itibarıyla kontrol edilmiştir.</p>
+</div></footer>
+
+<div class="modal" id="aimodal" aria-hidden="true">
+  <div class="sh" data-close="1"></div>
+  <div class="in" role="dialog" aria-label="Yapay zekâ ayarları">
+    <div class="hd"><h2>Yapay zekâ</h2><button class="x" data-close="1" aria-label="Kapat">×</button></div>
+    <div class="bd" id="aibody"></div>
+  </div>
+</div>
+<button class="btn gold fab" id="fab">Soru sor</button>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="sh" id="dsh"></div>
+  <div class="in" role="dialog" aria-label="Mevzuat">
+    <div class="hd"><h2>Mevzuat cep kitabı</h2><button class="x" id="dx" aria-label="Kapat">×</button></div>
+    <div style="padding:12px 16px 0"><input id="lq" type="search" placeholder="Madde ya da kelime ara: hırsızlık, 148, HAGB…" aria-label="Mevzuatta ara"></div>
+    <div class="bd" id="lawlist"></div>
+  </div>
+</div>
+
+<script>
+{
+/* ============ MEVZUAT (sade özetler) ============ */
+const LAW={
+'AY 26':['Anayasa','Düşünceyi açıklama ve yayma hürriyeti','Herkes düşünce ve kanaatini söz, yazı, resim veya başka yollarla açıklama ve yayma hakkına sahiptir. Bu hak; başkalarının şöhret ve hakları gibi sebeplerle, kanunla sınırlanabilir. Mizah ve eleştiri bu hakkın içindedir ama hakaretin sınırını aşmamalıdır.'],
+'AY 38':['Anayasa','Suç ve cezalara ilişkin esaslar','Kanunun suç saymadığı bir fiilden kimse cezalandırılamaz (kanunilik). Suçluluğu hükmen sabit oluncaya kadar kimse suçlu sayılamaz (masumiyet karinesi). Kimse kendini ve yakınlarını suçlayan beyanda bulunmaya zorlanamaz. Kanuna aykırı olarak elde edilmiş bulgular delil olarak kabul edilemez.'],
+'AY 138':['Anayasa','Mahkemelerin bağımsızlığı','Hâkimler görevlerinde bağımsızdır; Anayasa, kanun ve hukuka uygun olarak vicdani kanaatlerine göre hüküm verirler. Hiçbir organ, makam, merci veya kişi yargı yetkisinin kullanılmasında mahkemelere emir ve talimat veremez. Kamuoyu baskısı da hükmün gerekçesi olamaz.'],
+'TCK 2':['Türk Ceza Kanunu','Suçta ve cezada kanunilik ilkesi','Kanunun açıkça suç saymadığı bir fiil için kimseye ceza verilemez; kanunda yazılı olandan başka bir ceza ve güvenlik tedbiri uygulanamaz. Suç ve ceza içeren hükümler kıyas yoluyla genişletilemez.'],
+'TCK 22':['Türk Ceza Kanunu','Taksir','Taksirle işlenen fiiller, ancak kanunun açıkça belirttiği hâllerde cezalandırılır. Örneğin taksirle öldürme ve taksirle yaralama suçtur; taksirle mala zarar verme kanunda suç olarak düzenlenmemiştir.'],
+'TCK 49':['Türk Ceza Kanunu','Süreli hapis cezası','Bir yıl veya daha az süreli hapis cezası, kısa süreli hapis cezasıdır.'],
+'TCK 50':['Türk Ceza Kanunu','Kısa süreli hapis cezasına seçenek yaptırımlar','Kısa süreli hapis cezası; suçlunun kişiliğine, sosyal ve ekonomik durumuna, pişmanlığına göre adli para cezasına, zararın giderilmesine, eğitime, kamuya yararlı işte çalıştırmaya ve benzeri yaptırımlara çevrilebilir.'],
+'TCK 51':['Türk Ceza Kanunu','Hapis cezasının ertelenmesi','İşlediği suçtan dolayı iki yıl veya daha az süreyle hapis cezasına mahkûm edilen kişinin cezası ertelenebilir. Kişinin daha önce kasıtlı bir suçtan üç aydan fazla hapis cezasına mahkûm edilmemiş olması ve yeniden suç işlemeyeceği kanaatine varılması gerekir. Erteleme mahkûmiyettir, adli sicile işlenir.'],
+'TCK 61':['Türk Ceza Kanunu','Cezanın belirlenmesi','Hâkim temel cezayı kanundaki alt ve üst sınır arasında; suçun işleniş biçimi, kullanılan araçlar, zarar veya tehlikenin ağırlığı, kast ya da taksirin yoğunluğu ve failin güttüğü amaç gibi ölçütlere bakarak belirler. Gerekçesiz olarak alt sınırdan uzaklaşmak Yargıtay’da bozma sebebidir.'],
+'TCK 62':['Türk Ceza Kanunu','Takdiri indirim nedenleri','Failin geçmişi, sosyal ilişkileri, fiilden sonra ve yargılama sürecindeki davranışları, cezanın failin geleceği üzerindeki etkileri gibi nedenlerle sonuç ceza altıda birine kadar indirilir. Takdiri indirim uygulanıp uygulanmadığı gerekçelendirilmelidir.'],
+'TCK 125':['Türk Ceza Kanunu','Hakaret','Bir kimseye onur, şeref ve saygınlığını rencide edebilecek nitelikte somut bir fiil veya olgu isnat eden ya da sövmek suretiyle onur, şeref ve saygınlığına saldıran kişi, üç aydan iki yıla kadar hapis veya adli para cezası ile cezalandırılır. Kamu görevlisine görevinden dolayı işlenirse cezanın alt sınırı bir yıldan az olamaz. Hakaretin alenen işlenmesi hâlinde ceza altıda biri oranında artırılır.'],
+'TCK 129':['Türk Ceza Kanunu','Haksız fiil nedeniyle veya karşılıklı hakaret','Hakaret bir haksız fiile tepki olarak işlenirse ceza üçte birine kadar indirilebilir veya ceza verilmeyebilir. Kasten yaralamaya tepki olarak işlenen hakarette ceza verilmez. Hakaret karşılıklı işlenmişse olayın niteliğine göre taraflardan her ikisi veya biri hakkında ceza üçte birine kadar indirilebilir ya da ceza verilmeyebilir.'],
+'TCK 131':['Türk Ceza Kanunu','Soruşturma ve kovuşturma koşulu','Kamu görevlisine karşı görevinden dolayı işlenen hakaret hariç, hakaret suçunun soruşturulması ve kovuşturulması mağdurun şikâyetine bağlıdır.'],
+'TCK 134':['Türk Ceza Kanunu','Özel hayatın gizliliğini ihlal','Kişilerin özel hayatının gizliliğini ihlal etmek suçtur; gizliliğin görüntü veya seslerin kayda alınması suretiyle ihlali hâlinde ceza artırılır. Böyle elde edilen kayıtlar hukuka aykırı delildir.'],
+'TCK 141':['Türk Ceza Kanunu','Hırsızlık','Zilyedinin rızası olmadan başkasına ait taşınır bir malı, kendisine veya başkasına bir yarar sağlamak maksadıyla bulunduğu yerden alan kimseye bir yıldan üç yıla kadar hapis cezası verilir.'],
+'TCK 142':['Türk Ceza Kanunu','Nitelikli hırsızlık','Hırsızlığın kamu kurum ve kurumlarında veya ibadete ayrılmış yerlerde bulunan ya da kamu yararına veya hizmetine tahsis edilen eşya hakkında işlenmesi gibi hâllerde ceza artırılmış olarak uygulanır. Bu hâllerin her biri dar yorumlanır ve somut olarak ispat edilmelidir.'],
+'TCK 145':['Türk Ceza Kanunu','Malın değerinin az olması','Hırsızlık suçunun konusunu oluşturan malın değerinin azlığı nedeniyle, suçun işleniş şekli ve özellikleri de dikkate alınarak verilecek cezada indirim yapılabileceği gibi ceza vermekten de vazgeçilebilir.'],
+'TCK 147':['Türk Ceza Kanunu','Zorunluluk hâli','Hırsızlık suçunun ağır ve acil bir ihtiyacı karşılamak için işlenmesi hâlinde, olayın özelliğine göre verilecek cezada indirim yapılabileceği gibi ceza vermekten de vazgeçilebilir. Gerekçede örnek olarak açlık nedeniyle gıda çalınması gösterilir.'],
+'TCK 151':['Türk Ceza Kanunu','Mala zarar verme','Başkasının taşınır veya taşınmaz malını kısmen veya tamamen yıkan, tahrip eden, yok eden, bozan, kullanılamaz hâle getiren veya kirleten kişi, mağdurun şikâyeti üzerine dört aydan üç yıla kadar hapis veya adli para cezası ile cezalandırılır. Suç yalnızca kasten işlenebilir; Yargıtay Ceza Genel Kurulu taksirle mala zarar vermenin suç olmadığını kabul eder.'],
+'TCK 155':['Türk Ceza Kanunu','Güveni kötüye kullanma','Başkasına ait olup da muhafaza etmek veya belirli bir şekilde kullanmak üzere zilyetliği kendisine devredilmiş olan mal üzerinde, kendisinin veya başkasının yararına olarak, zilyetliğin devri amacı dışında tasarrufta bulunan veya bu devir olgusunu inkâr eden kişi, altı aydan iki yıla kadar hapis ve adli para cezası ile cezalandırılır.'],
+'TCK 157':['Türk Ceza Kanunu','Dolandırıcılık','Hileli davranışlarla bir kimseyi aldatıp, onun veya başkasının zararına olarak kendisine veya başkasına bir yarar sağlayan kişiye bir yıldan beş yıla kadar hapis ve adli para cezası verilir. Yargıtay’a göre hile, basit bir yalanı aşan ve mağduru içinde bulunduğu durumda yanıltacak yoğunlukta olmalıdır.'],
+'TCK 158':['Türk Ceza Kanunu','Nitelikli dolandırıcılık','Dolandırıcılığın bilişim sistemlerinin, banka veya kredi kurumlarının araç olarak kullanılması suretiyle işlenmesi gibi hâllerde çok daha ağır hapis ve adli para cezası öngörülür. Nitelikli hâlin uygulanması için önce TCK 157’deki temel suçun, yani hilenin varlığı gerekir.'],
+'TCK 168':['Türk Ceza Kanunu','Etkin pişmanlık','Hırsızlık, mala zarar verme, güveni kötüye kullanma, dolandırıcılık gibi suçlarda fail, kovuşturma başlamadan önce mağdurun zararını aynen geri verme veya tazmin suretiyle tamamen giderirse cezası üçte ikisine kadar; kovuşturma başladıktan sonra ama hüküm verilmeden önce giderirse yarısına kadar indirilir.'],
+'TCK 179':['Türk Ceza Kanunu','Trafik güvenliğini tehlikeye sokma','Kara, deniz, hava veya demiryolu ulaşımında, başkalarının hayat, sağlık veya malvarlığı açısından tehlikeli olabilecek şekilde araç sevk ve idare eden kişi, üç aydan iki yıla kadar hapis cezası ile cezalandırılır (179/2). Suç kasten işlenir ve somut bir tehlikenin ortaya çıkması gerekir.'],
+'TCK 184':['Türk Ceza Kanunu','İmar kirliliğine neden olma','Yapı ruhsatı alınmadan veya ruhsata aykırı olarak bina yapan veya yaptıran kişi, bir yıldan beş yıla kadar hapis cezası ile cezalandırılır (184/1). Kişi ruhsatsız veya ruhsata aykırı binayı imar planına ve ruhsatına uygun hâle getirirse kamu davası açılmaz, açılmış olan dava düşer, verilmiş ceza bütün sonuçlarıyla ortadan kalkar (184/5).'],
+'TCK 243':['Türk Ceza Kanunu','Bilişim sistemine girme','Bir bilişim sisteminin bütün veya bir kısmına hukuka aykırı olarak giren veya orada kalmaya devam eden kişi cezalandırılır. Başkasının sosyal medya hesabına şifresini tahmin ederek girmek de bu kapsamdadır.'],
+'CMK 147':['Ceza Muhakemesi Kanunu','İfade ve sorgunun yapılış şekli','Şüpheli veya sanığa yüklenen suç anlatılır; müdafi seçme hakkı ve yasal haklarına ilişkin açıklama yapmama hakkı (susma hakkı) hatırlatılır. Lehine olan delillerin toplanmasını isteyebileceği bildirilir.'],
+'CMK 148':['Ceza Muhakemesi Kanunu','İfade alma ve sorguda yasak usuller','Beyan özgür iradeye dayanmalıdır; kötü davranma, işkence, yorma, aldatma, cebir, tehdit gibi iradeyi bozan müdahaleler yasaktır. Yasak usullerle alınan ifade, rıza olsa bile delil olarak değerlendirilemez. Müdafi hazır bulunmaksızın kolluğa verilen ifade, hâkim veya mahkeme önünde doğrulanmadıkça hükme esas alınamaz.'],
+'CMK 183':['Ceza Muhakemesi Kanunu','Ses ve görüntü alıcı aletlerin kullanılması yasağı','Duruşmalar kural olarak herkese açıktır; ancak duruşmanın ses veya görüntü alıcı aletlerle kaydedilmesi ve yayınlanması yasaktır. Basın duruşmayı izleyip haber yapabilir, canlı yayın yapamaz.'],
+'CMK 201':['Ceza Muhakemesi Kanunu','Doğrudan soru yöneltme','Cumhuriyet savcısı ile müdafi veya vekil, mahkeme başkanı aracılığıyla ya da başkanın izniyle doğrudan sanığa, katılana, tanıklara, bilirkişilere soru yöneltebilir. Soruların uygun olup olmadığında tereddüt edilirse mahkeme karar verir. Cevabı içinde olan, aşağılayıcı veya konu dışı sorular uygun değildir.'],
+'CMK 206':['Ceza Muhakemesi Kanunu','Delillerin ortaya konulması ve ret','Delil ikamesi istemi şu hâllerde reddedilir: delil kanuna aykırı olarak elde edilmişse; ispatı istenen olay kararın verilmesi bakımından önemsizse; istem sırf davayı uzatmak amacıyla yapılmışsa.'],
+'CMK 217':['Ceza Muhakemesi Kanunu','Delillerin takdiri','Hâkim kararını ancak duruşmaya getirilmiş ve huzurunda tartışılmış delillere dayandırabilir. Bu deliller hâkimin vicdani kanaatiyle serbestçe takdir edilir. Yüklenen suç, hukuka uygun şekilde elde edilmiş her türlü delille ispat edilebilir.'],
+'CMK 223':['Ceza Muhakemesi Kanunu','Hüküm çeşitleri','Hüküm; beraat, ceza verilmesine yer olmadığı, mahkûmiyet, güvenlik tedbirine hükmedilmesi, davanın reddi veya düşme kararıdır. Beraat: fiil kanunda suç değilse (2-a), fiili sanığın işlemediği sabitse, hukuka uygunluk nedeni varsa, suçu sanığın işlediği ya da suçun işlendiği sabit değilse. Ceza verilmesine yer olmadığı: etkin pişmanlık, şahsi cezasızlık sebebi, karşılıklı hakaret veya fiilin haksızlık içeriğinin azlığı gibi hâllerde (223/4). Düşme: kanunda öngörülen düşme nedeni varsa (223/8).'],
+'CMK 226':['Ceza Muhakemesi Kanunu','Suçun niteliğinin değişmesi','Sanık, iddianamede gösterilenden farklı bir suç tanımına giren fiilden dolayı, suçun hukuki niteliğinin değiştiği kendisine önceden bildirilip savunması alınmadan mahkûm edilemez. Ek savunma hakkı verilmemesi Yargıtay’da mutlak bozma sebebi sayılır.'],
+'CMK 231':['Ceza Muhakemesi Kanunu','Hükmün açıklanmasının geri bırakılması (HAGB)','Sonuç ceza iki yıl veya daha az hapis ya da adli para cezasıysa; sanık daha önce kasıtlı bir suçtan mahkûm olmamışsa, yeniden suç işlemeyeceği kanaati varsa ve zarar giderilmişse hükmün açıklanması geri bırakılabilir. Beş yıllık denetim süresi suçsuz geçerse dava düşer; hüküm adli sicilde mahkûmiyet olarak görünmez. Madde, Anayasa Mahkemesi iptalinin ardından 2026’da 7589 sayılı Kanunla yeniden düzenlendi.'],
+'CMK 253':['Ceza Muhakemesi Kanunu','Uzlaştırma','Soruşturulması ve kovuşturulması şikâyete bağlı suçlar başta olmak üzere kanunda sayılan suçlarda taraflar uzlaştırmacı aracılığıyla uzlaşmaya davet edilir. Uzlaşma sağlanırsa dava düşer; sağlanamazsa yargılamaya devam edilir.']
+};
+
+/* ============ KARAKTERLER ============ */
+const P={
+hakim:{n:'Siz, Hâkim',i:'H',c:'#1d1412',k:'#c9384d'},
+savci:{n:'Savcı Haşmet Demirkol',i:'S',c:'#1d1412',k:'#c9384d'},
+avukat:{n:'Av. Nazlı Kirazoğlu',i:'A',c:'#1d1412',k:'#2fa36b'},
+katip:{n:'Zabıt kâtibi',i:'K',c:'#6a5a55',k:'#6a5a55'},
+seyirci:{n:'Dinleyici sıraları',i:'D',c:'#4a3a32',k:'#8a7a6a'}
+};
+const who=(id,cs)=>P[id]||cs.people[id];
+
+/* ============ DAVALAR ============ */
+const EXEC=(o)=>[
+ {id:'hagb',l:'Hükmün açıklanmasını geri bırak [[CMK 231]]',max:24,s:o.hagb??10},
+ {id:'ert',l:'Hapis cezasını ertele [[TCK 51]]',max:24,s:o.ert??6},
+ {id:'apc',l:'Adli para cezasına çevir [[TCK 50]]',max:12,s:o.apc??6},
+ {id:'inf',l:'Ceza infaz edilsin',max:999,s:o.inf??2}
+];
+
+const CASES=[
+{id:'kazan',title:'Kazan doğurdu, kazan öldü',era:'Akşehir, 13. yüzyıl · Halk anlatısı',tag:'Tarihi',
+ blurb:'Komşusundan ödünç aldığı kazanın “doğurduğunu”, sonra da “öldüğünü” söyleyen meşhur hoca sanık sandalyesinde.',
+ court:'Akşehir Asliye Ceza Mahkemesi',
+ people:{sanik:{n:'Sanık Nasreddin',i:'N',c:'#7a4b2a',k:'#e8d9b0'},tanik:{n:'Müşteki Yusuf Ağa',i:'Y',c:'#3e5a7a',k:'#9cc0e6'}},
+ file:{Sanık:'Nasreddin (Hoca)',Müşteki:'Yusuf Ağa, bakırcı komşu','Sevk maddesi':'[[TCK 157]] Dolandırıcılık','Suç tarihi':'Bir cuma sonrası',Delil:'İade tutanağı, tencere, tanık beyanı'},
+ indictment:'Şüpheli, müştekiden düğün yemeği için büyük bir bakır kazanı ödünç almış, ertesi gün içine küçük bir tencere koyarak “Kazanınız doğurdu” demiş ve tencereyi müştekiye bırakmıştır. Müştekinin güvenini bu şekilde kazanan şüpheli, kazanı ikinci kez almış ve bu kez “Kazanınız öldü” diyerek iade etmemiştir. Şüphelinin hileli davranışlarla müştekiyi aldatarak haksız yarar sağladığı anlaşıldığından [[TCK 157]] uyarınca cezalandırılması talep olunur.',
+ evidence:[
+  {n:'Kazan iade tutanağı',d:'Mahalle muhtarının, kazanın duruşmadan bir gün önce müştekinin kapısına bırakıldığını gösteren tutanağı.',ok:true,why:'Hukuka uygun bir belge. Etkin pişmanlık ([[TCK 168]]) değerlendirmesi için doğrudan önemli.',ic:'doc'},
+  {n:'Gece yapılan kiler tespiti',d:'Müşteki Yusuf Ağa, bir gece sanığın evine habersiz girip kilerde kazan olmadığını gösteren bir kroki çizmiş.',ok:false,why:'Konut dokunulmazlığı ihlal edilerek elde edilmiş. Kanuna aykırı bulgular delil olamaz: [[AY 38]], [[CMK 206]], [[CMK 217]].',ic:'eye'},
+  {n:'“Yavru” tencere',d:'Sanığın ilk seferde getirdiği küçük tencere. Hâlâ müştekide.',ok:true,why:'Olayın akışını gösteren maddi bir olgu. Hukuka uygun ve ilgili.',ic:'pot'},
+  {n:'Göl kenarında maya çalarken çekilmiş resim',d:'Savcılığın dosyaya koyduğu, sanığın göle yoğurt mayası çaldığını gösteren eski bir resim.',ok:false,why:'Bu davayla ilgisi yok; sanığın genel karakterini kötü gösterme çabası. İspatı istenen olayla ilgisiz delil reddedilir: [[CMK 206]].',ic:'img'}
+ ],
+ script:[
+  {w:'hakim',t:'Duruşma açıldı. Sanığın kimlik tespiti yapıldı; [[CMK 147]] uyarınca susma ve müdafi hakları hatırlatıldı.'},
+  {w:'savci',t:'Sayın Başkan! Sanık önce bir tencere “doğurtarak” güven kazanmış, sonra kazanı “öldürmüştür”. Bu, Akşehir tarihinin en organize mutfak dolandırıcılığıdır!'},
+  {w:'avukat',t:'Müvekkilim felsefi tutarlılık içindedir. Doğurabileceğine inanılan bir kazanın ölebileceğine de inanılmalıdır.'},
+  {w:'sanik',t:'Efendim, doğurduğuna inandı da öldüğüne neden inanmıyor?'},
+  {k:'obj',w:'savci',t:'İtiraz! Müdafi kendi müvekkiline “Kazanı sadece dinlendirmek için tuttunuz, değil mi?” diye soruyor. Cevabı sorunun içinde!',c:'kabul',why:'Haklı itiraz. Cevabı içinde olan yönlendirici sorular uygun değildir; uygunluk konusunda mahkeme karar verir: [[CMK 201]].'},
+  {k:'obj',w:'avukat',t:'İtiraz! Savcı, müvekkilimin eşeğe ters binmesini ve göle maya çalmasını anlatıyor. Bunların kazanla ne ilgisi var?',c:'kabul',why:'Haklı itiraz. Sanığın başka tuhaflıkları bu fiilin ispatıyla ilgili değil: [[CMK 206]].'},
+  {k:'ask',w:'tanik',p:'Tanık Yusuf Ağa’ya hangi soruyu yöneltirsiniz?',o:[
+   {q:'Kazanı hangi amaçla ve ne kadar süreliğine verdiniz?',a:'Düğün yemeği için, bir haftalığına ödünç verdim. Ertesi gün tencereyi getirince sevindim, ikinci sefer gönül rahatlığıyla verdim.',good:true,why:'Kilit soru. Mal belirli bir amaçla kullanılmak üzere teslim edilmiş: bu, güveni kötüye kullanmanın ([[TCK 155]]) “zilyetliğin devri” unsurudur.'},
+   {q:'Hocanın fıkralarını sever misiniz?',a:'Severim ama kendi kazanım konu olunca pek gülemiyorum.',good:false,why:'Duygusal bir cevap, delil değeri yok.'},
+   {q:'Siz de tencereyi geri vermediğinize göre siz de suçlu değil misiniz?',a:'Ne? Bana verilen bir hediyeydi!',good:false,why:'Tanığı itham eden bu soru konu dışı ve uygunsuz: [[CMK 201]].'}]},
+  {k:'ask',w:'sanik',p:'Sanığa ne sorarsınız?',o:[
+   {q:'Kazan şu anda nerede?',a:'Dün, mahkemeden önce Yusuf Ağa’nın kapısına bıraktım. Muhtar da gördü. Belki dirilmiştir diye düşündüm.',good:true,why:'Kilit bilgi. Zarar kovuşturma başladıktan sonra, hükümden önce giderildi: [[TCK 168]] uyarınca yarıya kadar indirim mümkün.'},
+   {q:'Kazanlar gerçekten doğurur mu?',a:'Efendim, Akşehir’de her şey mümkündür.',good:false,why:'Salonu güldürdü, dosyaya bir şey katmadı.'},
+   {q:'Bunu neden yaptınız, dolandırıcı mısınız?',a:'Müdafiim cevap vermememi söylüyor.',good:false,why:'Suçlayıcı bir soru, sanık susma hakkını kullandı: [[AY 38]], [[CMK 147]].'}]},
+  {k:'ask',w:'hakim',p:'Dosyaya göre eylem dolandırıcılıktan çok güveni kötüye kullanmaya benziyor. Ne yaparsınız?',o:[
+   {q:'Suçun niteliğinin değişebileceğini sanığa bildirip ek savunma hakkı veririm.',a:'Kâtip zapta geçti: “Eylemin TCK 155 kapsamında değerlendirilebileceği bildirildi, sanık ve müdafiden ek savunma alındı.”',good:true,why:'Doğru usul: [[CMK 226]]. Ek savunma verilmeden farklı suçtan mahkûmiyet mutlak bozma sebebidir.'},
+   {q:'Bir şey demeden hükümde vasfı değiştiririm.',a:'Müdafi kaşlarını kaldırdı ve not almaya başladı.',good:false,why:'Ek savunma verilmeden vasıf değiştirmek savunma hakkını ihlal eder: [[CMK 226]].'},
+   {q:'Dosyayı “yanlış madde” diye savcılığa geri gönderirim.',a:'Savcı: “Sayın Başkan, iddianame kabul edileli üç ay oldu!”',good:false,why:'Kabul edilmiş iddianame geri gönderilmez; mahkeme fiile bağlıdır, nitelendirmeye değil. Doğrusu ek savunma almaktır: [[CMK 226]].'}]},
+  {w:'savci',t:'Mütalaam: Sanığın [[TCK 157]] uyarınca cezalandırılmasını, kazan iade edildiği için de [[TCK 168]] uygulanmasını talep ederim.'},
+  {w:'avukat',t:'Bu bir borç ilişkisidir, ceza değil! Olmazsa en az ceza, olmazsa HAGB. Müvekkilim zaten kazanı iade etti.'},
+  {w:'sanik',t:'Son sözüm: Kazanın ruhuna Fatiha. Yeniden doğduğuna da sevindim.'}
+ ],
+ charges:[{n:'Kazan meselesi',o:[
+   {id:'m157',l:'Mahkûmiyet: dolandırıcılık [[TCK 157]]',s:15,pub:3,press:'HOCA’YA DOLANDIRICILIK CEZASI: “Kazan doğmadı, hile doğdu”',fb:'“Kazan doğurdu” sözü, mağdurun denetleme imkânını ortadan kaldıran bir hile sayılmaz; kimse kazanın doğurduğuna gerçekten inanmaz. Asıl haksızlık, amaç için teslim edilen malın iade edilmemesidir.',pen:{min:12,max:60,ideal:[12,14],mods:[{id:'168',l:'Etkin pişmanlık, yarıya kadar indirim [[TCK 168]]',f:.5,need:1},{id:'62',l:'Takdiri indirim, altıda bir [[TCK 62]]',f:5/6,need:0}],exec:EXEC({})}},
+   {id:'m155',l:'Vasfı değiştirerek mahkûmiyet: güveni kötüye kullanma [[TCK 155]]',s:40,best:1,pub:6,press:'KAZAN DAVASINDA ADİL KARAR: Hoca’ya HAGB, kazan sahibine döndü',fb:'Doğru nitelendirme. Kazan, düğün yemeğinde kullanılmak üzere teslim edildi ve amacı dışında alıkonuldu: [[TCK 155]].',pen:{min:6,max:24,ideal:[6,7],mods:[{id:'168',l:'Etkin pişmanlık: kovuşturma sırasında iade, yarıya kadar indirim [[TCK 168]]',f:.5,need:1},{id:'62',l:'Takdiri indirim, altıda bir [[TCK 62]]',f:5/6,need:0},{id:'alen',l:'Aleniyet nedeniyle altıda bir artırım',f:7/6,need:-1}],exec:EXEC({hagb:10,ert:7,apc:7})}},
+   {id:'b',l:'Beraat: borç ilişkisi, suç oluşmadı [[CMK 223]]',s:12,pub:-8,press:'“KAZAN ÖLDÜ” SAVUNMASI KAZANDI: Akşehir’de bakırcılar ayakta',fb:'Ödünç verme bir sözleşmedir, ama emanet alınan malın amacı dışında alıkonulması ayrıca suçtur. Beraat için yeterli neden yok.'},
+   {id:'d',l:'Düşme: kazan iade edildi',s:8,pub:0,press:'Kazan dönünce dava da düştü mü? Hukukçular şaşkın',fb:'İade, bu suçta davayı düşürmez; [[TCK 168]] ancak ceza indirimi sağlar.'}
+ ]}],
+ lesson:'Hile ile basit yalan arasındaki fark ceza hukukunun klasik sorusudur. “Kazan doğurdu” sözü kimseyi gerçekten aldatmaz; ama düğün için verilen kazanın alıkonulması [[TCK 155]] kapsamındadır. Mahkeme fiile bağlıdır, savcının seçtiği maddeye değil; nitelik değişince [[CMK 226]] uyarınca ek savunma alınır. Kazan hükümden önce iade edildiği için [[TCK 168]] uyarınca ceza yarıya kadar indirilir; sonuç ceza düşük olduğundan [[CMK 231]] (HAGB) en uygun yoldur.'
+},
+
+{id:'perde',title:'Perde arkasında hakaret',era:'Bursa, Perde TV canlı yayını · Gölge oyunu',tag:'Medyatik',
+ blurb:'Canlı yayında “kavuklu kitap kurdu” diye laf atan Karagöz’e Hacivat dava açtı. Sosyal medya ikiye bölündü.',
+ court:'Bursa Asliye Ceza Mahkemesi',
+ people:{sanik:{n:'Sanık Karagöz',i:'K',c:'#1d1412',k:'#e0a526'},tanik:{n:'Müşteki Hacivat',i:'H',c:'#5b2a7a',k:'#d3a8ef'},usta:{n:'Hayali Küçük Ali',i:'Ali',c:'#2d5a4a',k:'#9fe0c2'}},
+ file:{Sanık:'Karagöz, serbest meslek (çoğunlukla işsiz)',Müşteki:'Hacivat Efendi, kendini bilir','Sevk maddesi':'[[TCK 125]] Hakaret, alenen (125/4)','Olay':'Perde TV, “Cuma Akşamı Gölgeleri” canlı yayını',Uzlaştırma:'Denendi, sağlanamadı'},
+ indictment:'Şüpheli, canlı yayınlanan gösteri sırasında müştekiye seyirciler önünde “kavuklu kitap kurdu, lafı dolandıran ukala” diyerek onur, şeref ve saygınlığına saldırmıştır. Suç şikâyete bağlı olduğundan ([[TCK 131]]) uzlaştırma yoluna gidilmiş ([[CMK 253]]), müşteki “Bu zatla uzlaşmak, gölgeyle güreşmektir” diyerek uzlaşmayı reddetmiştir. Şüphelinin [[TCK 125]] ve alenen işlendiğinden 125/4 uyarınca cezalandırılması talep olunur.',
+ evidence:[
+  {n:'Perde TV yayın kaydı, 14. dakika',d:'Karagöz’ün “kavuklu kitap kurdu, lafı dolandıran ukala” dediği an. Salonda 300 seyirci var.',ok:true,why:'Hukuka uygun, kamuya açık yayın. Hem fiili hem aleniyeti gösteriyor.',ic:'tv'},
+  {n:'Aynı kaydın 15. dakikası',d:'Hacivat’ın hemen ardından “Sen kalın kafalı bir cahilsin, Karagöz!” diye karşılık verdiği an.',ok:true,why:'Hukuka uygun ve kritik: karşılıklı hakaretin delili. [[TCK 129]] uygulamasını doğrudan etkiler.',ic:'tv'},
+  {n:'#KaragözCezaAlsın etiketi',d:'Sosyal medyada 80 bin paylaşım. Bir kısmı “Hacivat da az değil” diyor.',ok:false,why:'Kamuoyu tepkisi delil değildir. Hâkim yalnızca duruşmada tartışılan delillere ve kanuna göre karar verir: [[AY 138]], [[CMK 217]].',ic:'phone'},
+  {n:'Hayali Küçük Ali’nin beyanı',d:'Perde ustası: “Repliği ben yazmadım, Karagöz doğaçladı. Hacivat’ın cevabı da metinde yoktu.”',ok:true,why:'Hukuka uygun tanık beyanı; sözlerin kasıtlı ve karşılıklı olduğunu gösteriyor.',ic:'doc'}
+ ],
+ script:[
+  {w:'hakim',t:'Duruşma açıldı. Basın sıraları dolu. Bir muhabir kamerasını kuruyor.'},
+  {k:'ask',w:'hakim',p:'Perde TV, duruşmayı canlı yayınlamak için izin istiyor. Kararınız?',o:[
+   {q:'İzin vermem. Basın izleyip haber yapabilir ama kayıt ve yayın yasak.',a:'Muhabir kamerasını kapattı, defterini çıkardı.',good:true,why:'Doğru. Duruşma herkese açıktır ama ses ve görüntü kaydı yasaktır: [[CMK 183]].'},
+   {q:'Kamuoyu merak ediyor, canlı yayına izin veririm.',a:'Yayın başladı. Savcı saçını düzeltti.',good:false,why:'Duruşmanın görüntülü kaydı ve yayını kanunen yasaktır: [[CMK 183]].'},
+   {q:'Duruşmayı tamamen kapalı yaparım.',a:'Salondan homurtular yükseldi.',good:false,why:'Kapalı duruşma ancak genel ahlak veya kamu güvenliği gibi istisnai hâllerde mümkündür. Aleniyet esastır.'}]},
+  {w:'savci',t:'Sayın Başkan, sanık 300 kişinin ve bütün Bursa’nın gözü önünde bir beyefendinin kavuğuna dil uzatmıştır!'},
+  {w:'avukat',t:'Müvekkilim bir gölge oyunu karakteridir; dil uzatmak mesleğidir. Ayrıca müşteki de boş durmamıştır.'},
+  {k:'obj',w:'savci',t:'İtiraz! Müdafi müştekiye “Siz de ona kalın kafalı demediniz mi?” diye soruyor. Burada Hacivat yargılanmıyor!',c:'ret',why:'İtiraz reddedilmeli. Soru, karşılıklı hakaret ([[TCK 129]]) bakımından doğrudan ilgili ve uygun bir soru: [[CMK 201]].'},
+  {k:'ask',w:'tanik',p:'Müşteki Hacivat’a ne sorarsınız?',o:[
+   {q:'Karagöz’ün sözlerinden hemen sonra siz ne dediniz?',a:'Efendim, nezaketen ve ilmî bir üslupla kendisine kalın kafalı bir cahil olduğunu hatırlattım.',good:true,why:'Kilit itiraf: hakaret karşılıklı. [[TCK 129]] uyarınca ceza indirilebilir veya verilmeyebilir.'},
+   {q:'Kavuğunuzun boyu kaç karıştır?',a:'Bir buçuk karış, efendim. Ölçülü yaşarım.',good:false,why:'Komik, ama ilgisiz.'},
+   {q:'Neden uzlaşmayı reddettiniz, inatçı mısınız?',a:'Uzlaşma bir haktır, zorunluluk değil efendim.',good:false,why:'Uzlaşmayı reddetmek müştekinin hakkıdır; bu soru müştekiyi suçlar nitelikte: [[CMK 253]].'}]},
+  {k:'obj',w:'avukat',t:'İtiraz! Savcı, 80 bin sosyal medya paylaşımını okuyarak mahkemeye “halk ceza istiyor” diyor.',c:'kabul',why:'Haklı itiraz. Kamuoyu baskısı yargı yetkisini etkileyemez: [[AY 138]]; hüküm duruşmada tartışılan delillere dayanır: [[CMK 217]].'},
+  {w:'sanik',t:'Hacivat’ım, ben sana kitap kurdu dedim ama sevgimden! Kurt da sonuçta okuyor!'},
+  {w:'savci',t:'Mütalaam: Sanığın [[TCK 125]] ve alenen işlendiğinden 125/4 uyarınca cezalandırılmasını talep ederim.'},
+  {w:'avukat',t:'Hakaret karşılıklıdır. [[TCK 129]] uyarınca ceza verilmesine yer olmadığına karar verilmesini talep ederim. Ayrıca mizah, [[AY 26]] kapsamında korunur.'},
+  {w:'sanik',t:'Son sözüm: Yıktın perdeyi, eyledin viran… Bir dahaki gösteriye herkesi beklerim.'}
+ ],
+ charges:[{n:'Hakaret (alenen)',o:[
+   {id:'cvyo',l:'Ceza verilmesine yer olmadığı: karşılıklı hakaret [[TCK 129]], [[CMK 223]]/4',s:65,best:1,pub:-6,press:'KARAGÖZ’E CEZA YOK: “İkisi de birbirine laf yetiştirdi”',fb:'En isabetli hüküm. Hakaret sabit ama karşılıklı. Kanun hâkime ceza vermeme yetkisi tanır ve hüküm türü “ceza verilmesine yer olmadığı”dır.'},
+   {id:'m125',l:'Mahkûmiyet: hakaret [[TCK 125]]',s:35,pub:6,press:'KARAGÖZ MAHKÛM AMA İNDİRİMLİ: Hacivat “Ilımlı bir zafer” dedi',fb:'Savunulabilir bir hüküm, ancak indirimlerin doğru uygulanması gerekir: aleniyet artırımı ve karşılıklı hakaret indirimi birlikte.',pen:{min:3,max:24,ideal:[3,4],mods:[{id:'alen',l:'Alenen işlendi, altıda bir artırım (125/4)',f:7/6,need:1},{id:'129',l:'Karşılıklı hakaret, üçte bir indirim [[TCK 129]]',f:2/3,need:1},{id:'168',l:'Etkin pişmanlık indirimi [[TCK 168]]',f:.5,need:-1}],exec:EXEC({hagb:10,apc:8,ert:6})}},
+   {id:'b',l:'Beraat: mizah ve ifade özgürlüğü [[AY 26]]',s:15,pub:-10,press:'“KİTAP KURDU” SERBEST: Mizahçılar sevinçli, kavuklular tedirgin',fb:'Mizah korunur ama “ukala” ve “kitap kurdu” sözleri, bir eleştiri değil kişiye yönelik aşağılama. Fiil sabit olduğundan beraat yerine [[TCK 129]] değerlendirilmeliydi.'},
+   {id:'d',l:'Düşme: uzlaştırma denendi',s:5,pub:0,press:'Uzlaşma olmadı, dava düştü mü? Adliye koridorunda kafa karışıklığı',fb:'Uzlaşma sağlanamazsa dava düşmez, yargılama devam eder: [[CMK 253]].'}
+ ]}],
+ lesson:'Hakaret şikâyete bağlıdır ([[TCK 131]]) ve önce uzlaştırma denenir ([[CMK 253]]). Seyirci önünde söylendiği için alenidir (125/4). Ama karşılık gelen hakaret, kanunun hâkime “ceza vermeyebilirsin” dediği bir durumdur: [[TCK 129]]. Bu hâlde hüküm türü beraat değil, ceza verilmesine yer olmadığıdır ([[CMK 223]]/4). Kamuoyu ve sosyal medya ise hükmün dayanağı olamaz ([[AY 138]]); duruşma kamera ile yayınlanamaz ([[CMK 183]]).'
+},
+
+{id:'kanat',title:'Galata’dan izinsiz uçuş',era:'İstanbul, 17. yüzyıl · Rivayet',tag:'Tarihi',
+ blurb:'Kartal kanatlarıyla Boğaz’ı geçtiği anlatılan mucit, Üsküdar’da bir simit tezgâhına “iniş” yaptı.',
+ court:'İstanbul Asliye Ceza Mahkemesi',
+ people:{sanik:{n:'Sanık Hezarfen Ahmed Çelebi',i:'HÇ',c:'#2a4a6b',k:'#b5d3f0'},tanik:{n:'Bilirkişi Rüzgârgülü Efendi',i:'B',c:'#4a4a2a',k:'#e0e09a'},simitci:{n:'Müşteki Simitçi Rıza',i:'R',c:'#7a4b2a',k:'#f0c890'}},
+ file:{Sanık:'Hezarfen Ahmed Çelebi, mucit',Müşteki:'Simitçi Rıza, Doğancılar Meydanı','Sevk maddeleri':'[[TCK 151]] Mala zarar verme, [[TCK 179]]/2 Hava ulaşımında tehlikeli sevk',Zarar:'1 tezgâh, 40 simit, bir tepsi susam',Not:'Olay, Evliya Çelebi’nin anlattığı ve tarihsel doğruluğu tartışmalı rivayetten esinlenmiştir.'},
+ indictment:'Şüpheli, Galata Kulesi’nden kendi yaptığı kanatlarla havalanarak Boğaz’ı geçmiş, Üsküdar Doğancılar Meydanı’na iniş sırasında müştekinin simit tezgâhını devirerek mala zarar vermiştir. Ayrıca hava yolunda, meydandaki halkın hayat ve sağlığı açısından tehlikeli olabilecek şekilde “araç” sevk ve idare etmiştir. Şüphelinin [[TCK 151]] ve [[TCK 179]]/2 uyarınca cezalandırılması talep olunur.',
+ evidence:[
+  {n:'Bilirkişi raporu',d:'Rüzgârgülü Efendi: “İnişten hemen önce ani bir lodos esti. Sanık, meydanın boş kısmına yönelmeye çalıştı. En yakın kişi elli arşın uzaktaydı.”',ok:true,why:'Hukuka uygun ve kritik: kastın ve somut tehlikenin varlığını sorgulatıyor.',ic:'doc'},
+  {n:'Evliya Çelebi’nin seyir notları',d:'“Okmeydanı’nda talim etti, sonra Galata’dan uçup Üsküdar’a kondu.” Notlar biraz süslü.',ok:true,why:'Hukuka uygun tanık anlatımı; güvenilirliğini hâkim serbestçe takdir eder: [[CMK 217]].',ic:'book'},
+  {n:'Tezgâh zarar tespiti',d:'Kırık tezgâh, ezilmiş 40 simit, dağılmış susam. Toplam 300 akçe.',ok:true,why:'Hukuka uygun. Zararın varlığını gösterir; ama bu zararın kasten verildiğini göstermez.',ic:'pot'},
+  {n:'Sanığın karakoldaki ifadesi',d:'“Uçtuğunu itiraf etmezsen kanatlarını kırarız” denilerek alınmış: “Evet, tezgâha nişan aldım.”',ok:false,why:'Tehditle alınan ifade, sanık sonradan razı olsa bile delil olamaz: [[CMK 148]].',ic:'eye'}
+ ],
+ script:[
+  {w:'hakim',t:'Duruşma açıldı. Sanık kanatlarını vestiyere bırakmayı kabul etti.'},
+  {w:'savci',t:'Sayın Başkan, sanık İstanbul semalarını kendi malı sanmış, Üsküdar halkının kahvaltısını gökten bombalamıştır!'},
+  {w:'avukat',t:'Müvekkilim bir mucittir. İnsanlık ilk uçuşunu yaparken bir simit tezgâhı devrildiyse, bu bilimin bedelidir.'},
+  {k:'obj',w:'avukat',t:'İtiraz! Savcı, müvekkilimin “İnsan uçmalıdır” sözünü kamu düzenine tehdit gibi anlatıyor. Kanunda “uçmaya heveslenmek” diye bir suç yok!',c:'kabul',why:'Haklı itiraz. Kanunun suç saymadığı bir düşünce veya heves cezalandırılamaz: [[TCK 2]], [[AY 38]].'},
+  {k:'ask',w:'tanik',p:'Bilirkişiye ne sorarsınız?',o:[
+   {q:'İniş anında meydandaki insanlar ne kadar uzaktaydı, sanık rotayı değiştirmeye çalıştı mı?',a:'En yakın kişi elli arşın uzaktaydı. Sanık, kanatlarını yatırarak kalabalıktan uzaklaşmaya çalıştı; tezgâha rüzgâr yüzünden çarptı.',good:true,why:'Kilit bilgi: tehlike yaratma kastı ve somut tehlike şüpheli; zarar ise taksirle verilmiş görünüyor.'},
+   {q:'Kanatlarda kaç kartal tüyü vardı?',a:'Bin iki yüz on dört, efendim. Saydım.',good:false,why:'Bilirkişinin titizliği takdire değer ama dosyaya katkısı yok.'},
+   {q:'Sizce sanık deli mi?',a:'Ben rüzgâr bilirkişisiyim, efendim.',good:false,why:'Bilirkişi uzmanlık alanı dışında sorgulanamaz; akıl sağlığı ayrı bir uzmanlık konusudur.'}]},
+  {k:'obj',w:'savci',t:'İtiraz! Müdafi, Evliya Çelebi’nin güvenilirliğini “abartmayı sever” diyerek sorguluyor. Bu saygısızlıktır!',c:'ret',why:'İtiraz reddedilmeli. Tanık beyanının güvenilirliğini sorgulamak savunmanın hakkıdır; takdir hâkime aittir: [[CMK 217]].'},
+  {k:'ask',w:'hakim',p:'Sanığın karakolda tehditle alınan “tezgâha nişan aldım” ifadesini ne yaparsınız?',o:[
+   {q:'Yasak usulle alındığı için hiç değerlendirmem.',a:'Kâtip zapta geçti: “Kolluk ifadesi CMK 148/3 uyarınca hükme esas alınmamıştır.”',good:true,why:'Doğru: yasak usulle alınan ifade rıza olsa bile delil olamaz: [[CMK 148]].'},
+   {q:'Sanık duruşmada itiraz etmedi, kullanırım.',a:'Müdafi ayağa fırladı.',good:false,why:'Tehditle alınan ifade, sanığın sessizliğiyle hukuka uygun hâle gelmez: [[CMK 148]].'},
+   {q:'Sadece “uçtum” kısmını kullanırım.',a:'Savcı memnun, müdafi değil.',good:false,why:'Yasak usulle alınan ifadenin “işe yarayan kısmı” diye bir şey yoktur: [[AY 38]].'}]},
+  {w:'savci',t:'Mütalaam: Sanığın her iki suçtan cezalandırılmasını talep ederim. Simitler masumdu.'},
+  {w:'avukat',t:'Mala zarar kasıt ister, müvekkilim tezgâha değil tarihe nişan aldı. Her iki suçtan beraat talep ederim. Simitçinin zararı hukuk mahkemesinde ödenebilir.'},
+  {w:'sanik',t:'Son sözüm: Bir gün bu şehirden her gün yüzlerce kişi uçacak. O gün beni hatırlayın.'}
+ ],
+ charges:[
+  {n:'Mala zarar verme ([[TCK 151]])',o:[
+   {id:'b',l:'Beraat: taksirle mala zarar suç değil [[CMK 223]]/2-a',s:65,best:1,pub:4,press:'UÇAN MUCİDE BERAAT: “Rüzgâr kusurlu, Çelebi değil”',fb:'Doğru. Mala zarar verme yalnızca kasten işlenebilir; taksirli hâli kanunda suç değildir: [[TCK 22]], [[TCK 151]]. Simitçi zararını hukuk mahkemesinde isteyebilir.'},
+   {id:'m',l:'Mahkûmiyet: mala zarar verme [[TCK 151]]',s:10,pub:-2,press:'SİMİT DAVASINDA ŞOK CEZA: Bilim dünyası tepkili',fb:'Kasıt yok. Zarar rüzgâr yüzünden, taksirle verildi; bu suçun taksirli hâli yok: [[TCK 22]].',pen:{min:4,max:36,ideal:[4,5],mods:[{id:'62',l:'Takdiri indirim [[TCK 62]]',f:5/6,need:0}],exec:EXEC({})}},
+   {id:'h',l:'Dosyayı hukuk mahkemesine gönder',s:15,pub:0,press:'Ceza mahkemesi simit dosyasını nereye göndereceğini şaşırdı',fb:'Ceza mahkemesi bir hüküm kurmak zorundadır; tazminat talebi müştekinin ayrı açacağı bir hukuk davasıdır. Doğru hüküm beraattir.'}]},
+  {n:'Hava ulaşımında tehlikeli sevk ([[TCK 179]]/2)',o:[
+   {id:'b',l:'Beraat: kast ve somut tehlike sabit değil [[CMK 223]]/2',s:65,best:1,pub:5,press:'İLK UÇUŞA İLK BERAAT: “Şüpheden sanık yararlanır”',fb:'Doğru. Suç kasten işlenir ve somut tehlike gerektirir. Bilirkişiye göre sanık kalabalıktan uzaklaşmaya çalışmış, en yakın kişi elli arşın uzaktaydı. Şüphe sanık lehine yorumlanır: [[AY 38]].'},
+   {id:'m',l:'Mahkûmiyet: [[TCK 179]]/2',s:20,pub:-4,press:'KANATLARA HAGB: Hezarfen beş yıl denetimde',fb:'Kastın ve somut tehlikenin varlığı şüpheli kaldı. Kuşkulu durumda mahkûmiyet, masumiyet karinesine aykırıdır: [[AY 38]].',pen:{min:3,max:24,ideal:[3,4],mods:[{id:'62',l:'Takdiri indirim [[TCK 62]]',f:5/6,need:0}],exec:EXEC({hagb:8})}},
+   {id:'c',l:'Ceza verilmesine yer olmadığı',s:15,pub:2,press:'Hezarfen’e “suç var ama ceza yok” kararı',fb:'Bu hüküm türü fiilin suç olduğunu kabul eder. Burada suçun unsurları sabit olmadığından doğru hüküm beraattir: [[CMK 223]].'}]}
+ ],
+ lesson:'Her zarar suç değildir. Kanun taksirli hâli ayrıca suç saymadıkça yalnızca kasıtlı fiil cezalandırılır ([[TCK 22]]); taksirle mala zarar verme bu yüzden ceza davası değil tazminat davası konusudur. [[TCK 179]]/2 ise kast ve somut tehlike ister, şüphe sanık lehine yorumlanır ([[AY 38]]). Tehditle alınan ifade ise hiçbir koşulda delil olamaz ([[CMK 148]]).'
+},
+
+{id:'elma',title:'Saray bahçesinde üç elma',era:'Masal diyarı, bir varmış bir yokmuş',tag:'Tarihi',
+ blurb:'Hasta annesine elma götürmek için saray bahçesine giren delikanlı yakalandı. Saray “örnek ceza” istiyor.',
+ court:'Masal Diyarı Asliye Ceza Mahkemesi',
+ people:{sanik:{n:'Sanık Keloğlan',i:'KO',c:'#6b4a2a',k:'#f5d06e'},tanik:{n:'Tanık Bahçıvan Ali',i:'BA',c:'#2d5a3a',k:'#a6e0b5'}},
+ file:{Sanık:'Keloğlan, işsiz, annesiyle yaşıyor',Müşteki:'Saray Bahçeleri Müdürlüğü','Sevk maddesi':'[[TCK 141]] Hırsızlık; savcı [[TCK 142]] uygulanmasını istiyor',Konu:'3 adet elma, toplam değeri 15 akçe',Durum:'Sanığın annesi hasta ve üç gündür aç'},
+ indictment:'Şüpheli, gece saatlerinde saray bahçesinin duvarından atlayarak üç adet elmayı koparıp almıştır. Kolluktaki ifadesinde suçunu ikrar etmiştir. Saray bahçesindeki elmaların kamu hizmetine tahsis edilmiş eşya olduğu değerlendirildiğinden [[TCK 141]] ve [[TCK 142]] uyarınca cezalandırılması talep olunur.',
+ evidence:[
+  {n:'Bahçıvan tutanağı',d:'“Saat gece yarısı. Keloğlan’ı ceketinin cebinde üç elmayla duvarın dibinde yakaladım. Kaçmadı, ağladı.”',ok:true,why:'Hukuka uygun ve ilgili bir tanık tutanağı.',ic:'doc'},
+  {n:'Kolluk ifadesi',d:'Müdafi yokken alınmış: “Padişahın bütün bahçesini soymayı planlıyordum.” Sanık duruşmada bu ifadeyi kabul etmedi.',ok:false,why:'Müdafi yokken kolluğa verilen ifade, mahkeme önünde doğrulanmadıkça hükme esas alınamaz: [[CMK 148]]/4.',ic:'eye'},
+  {n:'Değer tespiti',d:'Pazar fiyatıyla üç elma: 15 akçe. Bilirkişi: “Biri de kurtlu.”',ok:true,why:'Hukuka uygun. [[TCK 145]] uygulaması için belirleyici.',ic:'pot'},
+  {n:'Rüya defteri',d:'Sanığın “bir gün padişahın kızıyla evleneceğim” yazdığı defter.',ok:false,why:'Hayallerin hırsızlıkla ilgisi yok; sanığı kötü gösterme amaçlı ilgisiz delil: [[CMK 206]].',ic:'book'}
+ ],
+ script:[
+  {w:'hakim',t:'Duruşma açıldı. Sanığa hakları hatırlatıldı, baroca müdafi atandı.'},
+  {w:'savci',t:'Sayın Başkan, bugün elma, yarın armut, öbür gün saray hazinesi! Bu bir başlangıçtır!'},
+  {w:'avukat',t:'Müvekkilimin hazinesi bir ceket cebidir ve içinde üç elma vardı. Biri de kurtlu.'},
+  {k:'obj',w:'avukat',t:'İtiraz! Savcı, müvekkilimin kel olmasını “şüpheli görünüm” diye tutanağa geçirmek istiyor.',c:'kabul',why:'Haklı itiraz. Kişinin dış görünüşü suçun ispatıyla ilgili değildir ve ayrımcı bir yaklaşımdır: [[CMK 206]].'},
+  {k:'ask',w:'sanik',p:'Sanığa ne sorarsınız?',o:[
+   {q:'Elmaları neden ve kimin için aldınız?',a:'Anam üç gündür hastaydı, evde bir dilim ekmek yoktu. Ona götürecektim. Duvarı aşarken bile utandım.',good:true,why:'Kilit bilgi: ağır ve acil ihtiyaç. [[TCK 147]] uyarınca ceza indirilebilir veya verilmeyebilir.'},
+   {q:'Padişahın kızıyla evlenmeyi düşünüyor musunuz?',a:'Şu an sadece anamı düşünüyorum, efendim.',good:false,why:'İlgisiz bir soru.'},
+   {q:'Kolluktaki ifadenizi neden değiştirdiniz?',a:'O gece bana avukat çağırmadılar, “imzala çık” dediler.',good:false,why:'Anlaşılır bir soru ama zaten [[CMK 148]]/4 gereği ifade hükme esas alınamaz; dosyaya yeni bir şey katmadı.'}]},
+  {k:'obj',w:'savci',t:'İtiraz! Müdafi, sanığın annesinin hastalığını anlatarak mahkemeyi duygusal olarak etkilemeye çalışıyor.',c:'ret',why:'İtiraz reddedilmeli. Açlık ve hastalık, [[TCK 147]] uygulaması bakımından doğrudan ilgili, hukuki bir olgu.'},
+  {k:'ask',w:'tanik',p:'Bahçıvana ne sorarsınız?',o:[
+   {q:'Bahçe halka açık bir hizmet alanı mı, yoksa sarayın özel meyveliği mi?',a:'Halka kapalı, padişahın kendi meyveliği. Elmaları saray mutfağı kullanır.',good:true,why:'Önemli: eşya kamu hizmetine tahsis edilmiş değil. Nitelikli hırsızlık ([[TCK 142]]) için koşul oluşmuyor; temel suç [[TCK 141]].'},
+   {q:'Elmalar tatlı mıydı?',a:'Bilmem, ben armut severim.',good:false,why:'İlgisiz.'},
+   {q:'Sanığı dövdünüz mü?',a:'Hayır efendim, ağlıyordu zaten.',good:false,why:'Sorulabilir, ama dosyada bu yönde bir iddia yok.'}]},
+  {w:'savci',t:'Mütalaam: Sanığın [[TCK 142]] uyarınca cezalandırılmasını talep ederim. Saray elması sıradan elma değildir.'},
+  {w:'avukat',t:'Değer azlığı ([[TCK 145]]) ve zorunluluk hâli ([[TCK 147]]) birlikte var. Ceza verilmesine yer olmadığına karar verilmesini talep ederim.'},
+  {w:'sanik',t:'Son sözüm: Elmaların parasını öderim, yeter ki anam iyileşsin.'}
+ ],
+ charges:[{n:'Hırsızlık',o:[
+   {id:'cvyo',l:'Ceza verilmesine yer olmadığı: [[TCK 145]] ve [[TCK 147]]',s:65,best:1,pub:12,press:'KELOĞLAN’A CEZA YOK: Mahkeme “açlık ve üç elma” dedi',fb:'En isabetli hüküm. Fiil sabit ama değer çok az ve ağır, acil bir ihtiyaç var; kanun bu hâlde ceza vermekten vazgeçme imkânı tanır. Hüküm türü [[CMK 223]]/4 kapsamında ceza verilmesine yer olmadığıdır.'},
+   {id:'m141',l:'Mahkûmiyet: hırsızlık [[TCK 141]]',s:35,pub:-2,press:'ÜÇ ELMAYA İNDİRİMLİ CEZA: Keloğlan HAGB ile evine döndü',fb:'Savunulabilir ama ağır kaçıyor. Mahkûmiyet verilecekse alt sınırdan başlayıp [[TCK 145]] ve [[TCK 147]] indirimleri uygulanmalı.',pen:{min:12,max:36,ideal:[12,13],mods:[{id:'145',l:'Değer azlığı indirimi [[TCK 145]] (yarı oranında)',f:.5,need:1},{id:'147',l:'Zorunluluk hâli indirimi [[TCK 147]] (üçte bir oranında)',f:2/3,need:1},{id:'62',l:'Takdiri indirim, altıda bir [[TCK 62]]',f:5/6,need:0}],exec:EXEC({hagb:10,apc:8,ert:6})}},
+   {id:'m142',l:'Mahkûmiyet: nitelikli hırsızlık [[TCK 142]]',s:5,pub:-15,press:'ÜÇ ELMAYA AĞIR CEZA: Halk sokakta, “Bu mu adalet?”',fb:'Bahçe halka kapalı özel bir meyvelik; eşya kamu hizmetine tahsis edilmemiş. Nitelikli hâl uygulanamaz.',pen:{min:36,max:84,ideal:[36,37],mods:[{id:'145',l:'Değer azlığı [[TCK 145]]',f:.5,need:1}],exec:EXEC({})}},
+   {id:'b',l:'Beraat: suç sabit değil [[CMK 223]]/2',s:10,pub:8,press:'Keloğlan beraat etti, bahçıvan şaşkın',fb:'Fiil, bahçıvan tutanağı ve sanığın duruşmadaki kabulüyle sabit. Beraat değil, ceza verilmesine yer olmadığı kararı verilmeliydi.'}
+ ]}],
+ lesson:'Hırsızlıkta kanun, hâkime iki özel yetki verir: malın değeri azsa ([[TCK 145]]) ve hırsızlık ağır, acil bir ihtiyaç için yapılmışsa ([[TCK 147]]) ceza indirilebilir ya da hiç verilmeyebilir. Nitelikli hâller ([[TCK 142]]) dar yorumlanır. Müdafi yokken alınan ve duruşmada doğrulanmayan kolluk ifadesi ise hükme esas alınamaz ([[CMK 148]]/4).'
+},
+
+{id:'kaf',title:'Kaf Dağı turu skandalı',era:'Bugün, sosyal medya · @GezginEvliya',tag:'Medyatik',
+ blurb:'1,2 milyon takipçili gezgin, “konuşan kuşlu Kaf Dağı turu” sattı. Takipçiler Erciyes’te bir papağanla karşılaştı.',
+ court:'Kayseri Asliye Ceza Mahkemesi',
+ people:{sanik:{n:'Sanık Evliya Tozkoparan',i:'E',c:'#7a2a5b',k:'#f0a6d3'},tanik:{n:'Müşteki Kaan Bey',i:'KB',c:'#2a5b7a',k:'#a6d3f0'}},
+ file:{Sanık:'Evliya Tozkoparan, “@GezginEvliya”',Müşteki:'Kaan Bey, takipçi','Sevk maddesi':'[[TCK 158]] Nitelikli dolandırıcılık (bilişim sistemleri aracılığıyla)',Ücret:'9.999 TL, 7 gece 7 gündüz',İlan:'“Kaf Dağı’nda konuşan kuşlar, uçan halılar, ölümsüzlük çeşmesi*”'},
+ indictment:'Şüpheli, sosyal medya hesabı üzerinden “Kaf Dağı Turu” adıyla konuşan kuşlar ve uçan halılar vaat eden bir tur ilan etmiş, müştekiden 9.999 TL tahsil etmiştir. Tur, Erciyes Dağı eteklerinde bir otelde konaklama, “Simurg” adlı bir papağanın ziyareti ve bir halı mağazası gezisiyle tamamlanmıştır. Şüphelinin bilişim sistemlerini araç olarak kullanarak hileli davranışlarla müştekiyi aldattığı değerlendirildiğinden [[TCK 158]] uyarınca cezalandırılması talep olunur.',
+ evidence:[
+  {n:'Instagram ilanı',d:'“Kaf Dağı’nda konuşan kuşlar, uçan halılar, ölümsüzlük çeşmesi*” Küçük yıldız: “*Bu tur hayal gücü içerir.”',ok:true,why:'Hukuka uygun, herkese açık paylaşım. Hile değerlendirmesi için temel delil.',ic:'phone'},
+  {n:'Tur sözleşmesi',d:'Ekli program: “Gün 1: Kayseri. Gün 2: Erciyes. Gün 3: Papağan Simurg ile tanışma. Gün 4: Halı mağazası…” Hepsi yerine getirilmiş.',ok:true,why:'Hukuka uygun ve kritik: imzalanan program ile verilen hizmet örtüşüyor.',ic:'doc'},
+  {n:'DM ekran görüntüleri',d:'Müşteki, sanığın şifresini “kafdagi123” diye tahmin edip hesabına girmiş ve mesajları kaydetmiş.',ok:false,why:'Başkasının hesabına izinsiz girmek suçtur ([[TCK 243]]); böyle elde edilen bulgular delil olamaz: [[AY 38]], [[CMK 206]].',ic:'eye'},
+  {n:'Takipçi anketi',d:'Tura katılan 40 kişinin 37’si: “Kaf Dağı’nın masal olduğunu biliyordum, papağan için geldim.”',ok:true,why:'Hukuka uygun; aldatılma iddiasının inandırıcılığı bakımından ilgili.',ic:'doc'}
+ ],
+ script:[
+  {w:'hakim',t:'Duruşma açıldı. Salonda 60 içerik üreticisi var; telefonlar kapatıldı.'},
+  {w:'savci',t:'Sayın Başkan! Sanık, 1,2 milyon kişilik bir takipçi ordusuyla masal satmıştır. Bu dijital çağın en büyük dolandırıcılığıdır!'},
+  {k:'obj',w:'avukat',t:'İtiraz! Savcı, müvekkilimin takipçi sayısının “bir suç örgütü büyüklüğünde” olduğunu söylüyor.',c:'kabul',why:'Haklı itiraz. Takipçi sayısının suçun unsurlarıyla ilgisi yok; tahrik edici ve konu dışı bir beyan: [[CMK 206]].'},
+  {k:'ask',w:'hakim',p:'Savcı, sanığın 1,2 milyon takipçisinin tamamının tanık olarak dinlenmesini istiyor. Kararınız?',o:[
+   {q:'Reddederim: davayı uzatmaktan başka işe yaramaz, olay zaten belgelerle aydınlanıyor.',a:'Savcı: “Hiç değilse ilk bin kişi?” Mahkeme: “Hayır.”',good:true,why:'Doğru. Sırf davayı uzatma sonucunu doğuracak delil istemi reddedilir: [[CMK 206]].'},
+   {q:'Kabul ederim, adalet için her takipçi dinlenmeli.',a:'Kâtip, takvime bakıp 2041 yılını gösterdi.',good:false,why:'Bu istem davayı yıllarca uzatır ve olayı aydınlatmaya katkısı yoktur: [[CMK 206]].'},
+   {q:'Rastgele seçilen bin takipçiyi dinlerim.',a:'Adliye otoparkı doldu.',good:false,why:'Katılmamış takipçilerin olayla ilgisi yok. Gereken tanık zaten dinleniyor.'}]},
+  {w:'avukat',t:'Müvekkilim “Kaf Dağı” dedi. Kaf Dağı bir masaldır, Sayın Başkan. Kimse haritada aramaz.'},
+  {k:'obj',w:'savci',t:'İtiraz! Müdafi, “Kaf Dağı’nın masal olduğunu herkes bilir” diyerek delil göstermeden beyanda bulunuyor.',c:'ret',why:'İtiraz reddedilmeli. Herkesçe bilinen olgular ayrıca ispat gerektirmez; savunmanın bunu vurgulaması uygun.'},
+  {k:'ask',w:'tanik',p:'Müşteki Kaan Bey’e ne sorarsınız?',o:[
+   {q:'Tura katılırken Kaf Dağı’nın ve uçan halıların gerçek olduğuna inandınız mı?',a:'Açıkçası… hayır. Ama konuşan kuş bekliyordum. Papağan sadece “Merhaba” dedi. Bir de halı mağazasında halı almam için ısrar ettiler.',good:true,why:'Kilit itiraf: müşteki aldatılmadığını kabul ediyor. Hile unsuru yok; şikâyet hizmet kalitesine ilişkin.'},
+   {q:'Halı aldınız mı?',a:'Küçük bir seccade. Uçmuyor.',good:false,why:'Komik ama sonuca etkisi yok.'},
+   {q:'Sanığın şifresini nasıl buldunuz?',a:'…Avukatımla görüşmek istiyorum.',good:false,why:'Müştekinin olası suçu ayrı bir soruşturma konusu; bu dava için katkısı yok ve kendini suçlamaya zorlanamaz: [[AY 38]].'}]},
+  {w:'savci',t:'Mütalaam: [[TCK 158]] uyarınca cezalandırılmasını talep ederim.'},
+  {w:'avukat',t:'Hile yok; basit bir reklam abartısı var. Sözleşmedeki her şey yapıldı. Bu, en fazla bir tüketici uyuşmazlığıdır. Beraat talep ederim.'},
+  {w:'sanik',t:'Son sözüm: Hayal satmak suçsa bütün şairleri de buraya getirin. Ama Simurg’a selam söyleyin.'}
+ ],
+ charges:[{n:'Dolandırıcılık iddiası',o:[
+   {id:'b',l:'Beraat: hile unsuru yok, fiil suç oluşturmuyor [[CMK 223]]/2-a',s:65,best:1,pub:-4,press:'“KAF DAĞI” FENOMENİNE BERAAT: “Abartılı reklam hile değildir”',fb:'Doğru. Mitolojik bir yer adı ve açıkça hayal ürünü vaatler, ortalama bir kişiyi aldatacak yoğunlukta bir hile değildir; sözleşmedeki hizmet verilmiştir. Hizmet kalitesine itiraz tüketici hukukunun konusudur.'},
+   {id:'m158',l:'Mahkûmiyet: nitelikli dolandırıcılık [[TCK 158]]',s:5,pub:5,press:'FENOMENE AĞIR CEZA: Sosyal medya şokta',fb:'Nitelikli hâl ancak temel suç (hile) varsa uygulanır; burada hile yok.'},
+   {id:'m157',l:'Mahkûmiyet: basit dolandırıcılık [[TCK 157]]',s:15,pub:3,press:'Kaf Dağı’ndan hapse: Fenomene dolandırıcılık cezası',fb:'Sosyal medyanın kullanılması bile tek başına hile yaratmaz. Asıl sorun hilenin yokluğu.',pen:{min:12,max:60,ideal:[12,13],mods:[{id:'62',l:'Takdiri indirim [[TCK 62]]',f:5/6,need:0}],exec:EXEC({})}}
+ ]}],
+ lesson:'Dolandırıcılığın kalbi hiledir ve basit bir yalan ya da açık reklam abartısı hile sayılmaz ([[TCK 157]]). Nitelikli dolandırıcılık ([[TCK 158]]) ancak temel suç varsa gündeme gelir. Müştekinin şifre tahmin ederek elde ettiği mesajlar ise hem bir suçun ürünüdür ([[TCK 243]]) hem de hukuka aykırı delildir ([[AY 38]]). Sırf davayı uzatacak delil istemleri reddedilir ([[CMK 206]]).'
+},
+
+{id:'pist',title:'Yedinci kattaki helikopter pisti',era:'İstanbul, bugün · Drone görüntüleri viral',tag:'Medyatik',
+ blurb:'Beş kat ruhsatlı binaya iki kat ve bir helikopter pisti ekleyen müteahhit: “Bana Mimar Sinan’ın ruhu ilham verdi.”',
+ court:'İstanbul Asliye Ceza Mahkemesi',
+ people:{sanik:{n:'Sanık Sinan Kalfaoğlu',i:'SK',c:'#4a3a2a',k:'#e0c49a'},tanik:{n:'İmar Müdürü Gülten Hanım',i:'G',c:'#2a4a4a',k:'#9ae0e0'}},
+ file:{Sanık:'Sinan Kalfaoğlu, “Koca Sinan İnşaat” sahibi',Şikâyetçi:'Belediye İmar Müdürlüğü','Sevk maddesi':'[[TCK 184]]/1 İmar kirliliğine neden olma',Aykırılık:'5 kat ruhsatın üstüne 2 kaçak kat ve çatıda helikopter pisti','Son durum':'Sanık duruşmalar arasında kaçak katları yıktırdı'},
+ indictment:'Şüpheli, beş kat için ruhsat aldığı binaya ruhsatsız olarak iki kat ve çatıya helikopter pisti eklemiş, binayı “Süleymaniye’ye nazır helipadlı rezidans” olarak satışa çıkarmıştır. Şüphelinin [[TCK 184]]/1 uyarınca cezalandırılması talep olunur.',
+ evidence:[
+  {n:'Zabıta tespit tutanağı',d:'Belediye ekiplerinin binanın dışından çektiği fotoğraflar: 7 kat ve çatıda “H” harfi.',ok:true,why:'Hukuka uygun, kamuya açık alandan yapılmış resmî tespit.',ic:'doc'},
+  {n:'Belediye uygunluk yazısı',d:'İmar Müdürlüğü: “Kaçak katlar ve pist yıkılmış, yapı ruhsatına ve imar planına uygun hâle getirilmiştir.”',ok:true,why:'Hukuka uygun ve kritik: [[TCK 184]]/5 uyarınca dava düşer.',ic:'doc'},
+  {n:'Rakip müteahhidin drone videosu',d:'Rakip firma, binayı çekerken sanığın yatak odası penceresine de yaklaşıp içeriyi kaydetmiş.',ok:false,why:'Özel hayatın gizliliği ihlal edilerek elde edilmiş görüntü ([[TCK 134]]); hukuka aykırı delil: [[AY 38]], [[CMK 206]].',ic:'eye'},
+  {n:'“İlham belgesi”',d:'Sanığın sunduğu, rüyasında Mimar Sinan’ın “bir kat daha çık evladım” dediğini anlatan noter onaylı beyan.',ok:false,why:'Rüyanın ispat değeri yok ve davayla ilgisiz: [[CMK 206]]. Noterin ne düşündüğü ayrı bir merak konusu.',ic:'book'}
+ ],
+ script:[
+  {w:'hakim',t:'Duruşma açıldı. Sanık, baret takarak salona girdi; çıkarması istendi.'},
+  {w:'savci',t:'Sayın Başkan! Sanık İstanbul siluetine helikopter pisti kondurmuştur. Bu şehre kat değil, utanç çıkılmıştır!'},
+  {w:'avukat',t:'Müvekkilim hatasını anlamış, kaçak katları kendi parasıyla yıktırmıştır. Bina bugün ruhsatına tamamen uygundur.'},
+  {k:'obj',w:'savci',t:'İtiraz! Müdafi, “Mimar Sinan da zamanında ruhsat almamıştı” diyerek Süleymaniye’yi emsal gösteriyor!',c:'kabul',why:'Haklı itiraz. 16. yüzyılda bugünkü imar mevzuatı yoktu; bu karşılaştırmanın davayla ilgisi yok: [[CMK 206]].'},
+  {k:'ask',w:'tanik',p:'İmar Müdürü Gülten Hanım’a ne sorarsınız?',o:[
+   {q:'Yapı bugün itibarıyla ruhsata ve imar planına tamamen uygun mu?',a:'Evet. Yerinde kontrol ettik: 5 kat, ruhsattaki projeyle birebir aynı. Çatıdaki “H” harfini de sildiler.',good:true,why:'Kilit bilgi: [[TCK 184]]/5 şartı gerçekleşti, dava düşmeli.'},
+   {q:'Helikopter pistini hiç kullanan oldu mu?',a:'Bir kere bir martı kondu, efendim.',good:false,why:'Salon güldü ama hukuki bir sonucu yok.'},
+   {q:'Sanığa kişisel olarak kızgın mısınız?',a:'Ben kanunu uygularım, kişiye kızmam.',good:false,why:'Tanığın tarafsızlığını sorgulamak mümkün, ama elinde bir dayanak yokken soru boşa gitti.'}]},
+  {k:'obj',w:'avukat',t:'İtiraz! Savcı, yıkımın “sadece kameralar için” yapıldığını, katların geri çıkılacağını iddia ediyor. Bunun hiçbir delili yok!',c:'kabul',why:'Haklı itiraz. Belediye yazısı ve tanık beyanı aksini gösteriyor; delile dayanmayan varsayım hükme esas olamaz: [[CMK 217]].'},
+  {w:'savci',t:'Mütalaam: Sanığın [[TCK 184]]/1 uyarınca cezalandırılmasını, sonradan yıkımın takdiri indirim nedeni sayılmasını talep ederim.'},
+  {w:'avukat',t:'Yapı ruhsatına uygun hâle getirilmiştir. [[TCK 184]]/5 açıktır: dava düşer.'},
+  {w:'sanik',t:'Son sözüm: Helikopterim bile yoktu, Sayın Başkan. Pist umut içindi.'}
+ ],
+ charges:[{n:'İmar kirliliği',o:[
+   {id:'d',l:'Düşme: yapı ruhsata uygun hâle getirildi [[TCK 184]]/5, [[CMK 223]]/8',s:65,best:1,pub:-3,press:'HELİPADLI MÜTEAHHİDE DÜŞME KARARI: Katlar gitti, dava da',fb:'Doğru. Kanun, yapıyı imar planına ve ruhsatına uygun hâle getiren kişi hakkındaki davanın düşeceğini açıkça söyler. Hüküm türü düşmedir.'},
+   {id:'m',l:'Mahkûmiyet: imar kirliliği [[TCK 184]]/1',s:10,pub:8,press:'HELİPADA HAPİS: Kaçak yapıya emsal ceza',fb:'Uygunluk belgelenmişken mahkûmiyet, [[TCK 184]]/5’e açıkça aykırıdır.',pen:{min:12,max:60,ideal:[12,13],mods:[{id:'62',l:'Takdiri indirim [[TCK 62]]',f:5/6,need:0}],exec:EXEC({})}},
+   {id:'b',l:'Beraat: suç oluşmadı',s:20,pub:-6,press:'Kaçak kata beraat: “Yıktıysa sorun yok” mu?',fb:'Fiil işlendi ve sabit; sonradan uygun hâle getirme suçu ortadan kaldırmaz, davayı düşürür. Doğru hüküm türü düşmedir: [[CMK 223]].'}
+ ]}],
+ lesson:'İmar kirliliğinde kanun, cezadan çok düzeltmeyi hedefler: yapı imar planına ve ruhsata uygun hâle getirilirse dava düşer, verilmiş ceza bile ortadan kalkar ([[TCK 184]]/5). Beraat ile düşme farklıdır: beraat suçun oluşmadığını, düşme ise kanundaki bir nedenle yargılamanın sona erdiğini söyler ([[CMK 223]]). Özel hayatı ihlal eden görüntüler delil olamaz ([[TCK 134]], [[AY 38]]).'
+}
+];
+
+/* ============ HUKUK TESTİ ============ */
+const QUIZ=[
+ ['Taksirle mala zarar verme suç mudur?',['Evet, her zaman','Hayır, kanunda suç olarak düzenlenmemiştir','Sadece gece işlenirse'],1,'Taksirli fiiller ancak kanunda açıkça belirtilirse cezalandırılır: [[TCK 22]], [[TCK 151]].'],
+ ['HAGB için sonuç ceza en fazla ne olmalıdır?',['1 yıl','2 yıl veya daha az','5 yıl'],1,'[[CMK 231]]: iki yıl veya daha az hapis ya da adli para cezası.'],
+ ['Müdafi yokken kollukta alınan ifade ne zaman hükme esas alınabilir?',['Her zaman','Hâkim veya mahkeme önünde doğrulanırsa','Savcı onaylarsa'],1,'[[CMK 148]]/4.'],
+ ['Tehditle alınan ifadeye sanık sonradan rıza gösterirse?',['Delil olur','Yine delil olarak değerlendirilemez','Yarısı kullanılır'],1,'[[CMK 148]]/3: rıza olsa bile yasak usulle alınan ifade delil olamaz.'],
+ ['Hakaret alenen işlenirse ceza nasıl değişir?',['Altıda bir artırılır','İki katına çıkar','Değişmez'],0,'[[TCK 125]]/4.'],
+ ['Takdiri indirim en fazla hangi orandadır?',['Yarı','Üçte bir','Altıda bir'],2,'[[TCK 62]].'],
+ ['Kısa süreli hapis cezası hangisidir?',['1 yıl veya daha az','2 yıl veya daha az','6 ay veya daha az'],0,'[[TCK 49]]/2.'],
+ ['Suçun hukuki niteliği değişirse hâkim ne yapmalıdır?',['Doğrudan yeni maddeden mahkûm eder','Sanığa bildirip ek savunma alır','Davayı düşürür'],1,'[[CMK 226]].'],
+ ['Masumiyet karinesi hangi düzenlemede yer alır?',['Anayasa 38','TCK 141','CMK 183'],0,'[[AY 38]]: suçluluğu hükmen sabit oluncaya kadar kimse suçlu sayılamaz.'],
+ ['Duruşmanın canlı yayınlanması mümkün müdür?',['Evet, duruşmalar açıktır','Hayır, ses ve görüntü kaydı yasaktır','Hâkim isterse'],1,'[[CMK 183]].'],
+ ['Hırsızlıkta zarar kovuşturma başlamadan tamamen giderilirse indirim ne kadardır?',['Üçte ikisine kadar','Yarısına kadar','Hiç indirim yok'],0,'[[TCK 168]].'],
+ ['Ruhsatsız yapı sonradan ruhsata uygun hâle getirilirse?',['Ceza artırılır','Dava düşer','Beraat verilir'],1,'[[TCK 184]]/5.'],
+ ['Karşılıklı hakarette hâkim ne yapabilir?',['Cezayı üçte birine kadar indirebilir veya ceza vermeyebilir','Mutlaka iki tarafı da cezalandırır','Davayı reddeder'],0,'[[TCK 129]]/3.'],
+ ['Türk mahkemelerinde savcı duruşmada nerede oturur?',['Avukatla aynı sırada','Hâkimle aynı kürsüde','Seyirci sıralarında'],1,'Savcı hâkimle aynı kürsüde oturur; bu düzen “silahların eşitliği” bakımından uzun süredir tartışılır.'],
+ ['Kamuoyunun bir davada ceza istemesi hükmü etkileyebilir mi?',['Evet, halk adına karar verilir','Hayır, hâkim bağımsızdır','Takipçi sayısına bağlı'],1,'[[AY 138]].']
+];
+
+/* ============ EK MEVZUAT ============ */
+Object.assign(LAW,{
+'CMK 191':['Ceza Muhakemesi Kanunu','Duruşmanın başlaması','Duruşma, sanığın, müdafiin, tanıkların ve bilirkişilerin hazır olup olmadığının saptanmasıyla başlar. Sanığın kimliği saptanır, iddianame okunur, sanığa yüklenen suç ve hakları (susma hakkı dâhil) anlatılır, ardından sanığın sorgusu yapılır.'],
+'CMK 203':['Ceza Muhakemesi Kanunu','Duruşmanın düzeni','Duruşmanın düzenini sağlamak ve yönetmek mahkeme başkanı veya hâkime aittir. Düzeni bozan kişi salondan çıkarılabilir; direnirse zorla çıkarılır ve hakkında dört günü geçmemek üzere disiplin hapsine karar verilebilir. Aleniyet esas olduğundan bütün salonu boşaltmak ayrı ve istisnai bir karardır.'],
+'CMK 216':['Ceza Muhakemesi Kanunu','İddia ve savunma, son söz','Delillerin ortaya konulmasından sonra katılan, Cumhuriyet savcısı, sanık ve müdafi sırayla iddia ve savunmalarını söyler. Hükümden önce son söz her zaman sanığa sorulur; son söz alınmadan hüküm kurulması bozma sebebidir.'],
+'CMK 230':['Ceza Muhakemesi Kanunu','Hükmün gerekçesi','Hükmün gerekçesinde iddia ve savunmada ileri sürülen görüşler, delillerin tartışılması, hangi delillerin hükme esas alındığı ve hangilerinin neden reddedildiği, suçun sabit görülüp görülmediği, uygulanan kanun maddeleri ve cezanın belirlenmesinde gözetilen hususlar gösterilir.']
+});
+
+/* ============ PORTRELER ============ */
+const LOOK={'kazan.sanik':'sarik','perde.sanik':'kavuk2','perde.tanik':'kavuk','perde.usta':'fes','kanat.sanik':'sarik','kanat.tanik':'fes','kanat.simitci':'cap','elma.sanik':'kel','elma.tanik':'cap','kaf.sanik':'cap','pist.sanik':'helmet'};
+function portrait(p,id,cid){
+ const seed=hs((p.n||id)+'x');
+ const skins=['#f0d0b0','#e9c4a4','#c99a78','#a8754f','#f5d9c0'];
+ const hairs=['#1d1412','#3a2a1a','#7a4b2a','#6a6a6a','#c9a36a'];
+ const skin=skins[seed%5],hair=hairs[(seed>>2)%5];
+ let robe=p.c||'#3a2a2a',col=p.k||'#c9a36a';
+ if(id==='hakim'||id==='savci'){robe='#141010';col='#c9384d'}
+ if(id==='avukat'){robe='#141010';col='#2fa36b'}
+ if(id==='katip'){robe='#34343e';col='#a8a8b8'}
+ if(id==='seyirci'){robe='#4a3a32';col='#8a7a6a'}
+ const look=LOOK[(cid||'')+'.'+id]||({hakim:'h1',savci:'h0',avukat:'h2',katip:'h3',seyirci:'h0'}[id])||['h0','h1','h2','h0'][seed%4];
+ const hairs2={
+  h0:`<path d="M26 31 Q26 14 40 14 Q54 14 54 31 Q51 21 40 21 Q29 21 26 31z" fill="${hair}"/>`,
+  h1:`<path d="M26 31 Q25 13 40 13 Q55 13 54 31 Q50 19 41 23 Q32 18 26 31z" fill="#5a5a5a"/>`,
+  h2:`<path d="M25 40 Q22 12 40 12 Q58 12 55 40 L52 28 Q46 19 34 21 Q28 24 28 30z" fill="${hair}"/><circle cx="40" cy="11" r="5" fill="${hair}"/>`,
+  h3:`<path d="M26 30 Q27 15 40 15 Q53 15 54 30 Q47 24 40 24 Q33 24 26 30z" fill="${hair}"/><rect x="29" y="29" width="9" height="5" rx="2" fill="none" stroke="#1d1412" stroke-width="1.3"/><rect x="42" y="29" width="9" height="5" rx="2" fill="none" stroke="#1d1412" stroke-width="1.3"/>`,
+  kel:`<ellipse cx="34" cy="21" rx="4" ry="2.5" fill="#fff" opacity=".5"/>`,
+  sarik:`<ellipse cx="40" cy="19" rx="17" ry="10" fill="#f3ebe7"/><path d="M24 20 Q40 10 56 20 M25 23 Q40 14 55 23" stroke="#d8c8b8" stroke-width="1.5" fill="none"/><circle cx="40" cy="10" r="3" fill="#2f7a4d"/>`,
+  kavuk:`<rect x="29" y="0" width="22" height="22" rx="5" fill="#e8d6b0"/><rect x="27" y="17" width="26" height="6" rx="3" fill="#8a4ab0"/>`,
+  kavuk2:`<path d="M28 21 Q30 2 40 1 Q50 2 52 21z" fill="#c9302c"/><rect x="26" y="17" width="28" height="6" rx="3" fill="#e0a526"/>`,
+  fes:`<path d="M31 20 L33 6 L47 6 L49 20z" fill="#b3261e"/><path d="M47 6 Q52 10 50 16" stroke="#1d1412" stroke-width="1.5" fill="none"/>`,
+  cap:`<path d="M26 24 Q27 12 40 12 Q53 12 54 24z" fill="${col}"/><path d="M50 22 Q60 22 62 25 L50 25z" fill="${col}"/>`,
+  helmet:`<path d="M25 25 Q26 9 40 9 Q54 9 55 25z" fill="#f2c230"/><rect x="23" y="23" width="34" height="4" rx="2" fill="#d9a514"/>`
+ };
+ const must=(seed%3===0&&!['avukat','katip'].includes(id))?`<path d="M34 37.5 Q40 35 46 37.5 Q40 40 34 37.5z" fill="${hair}"/>`:'';
+ return `<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="${col}" opacity=".22"/>
+ <path d="M10 82 Q10 50 40 50 Q70 50 70 82z" fill="${robe}"/>
+ <path d="M29 51 L40 68 L51 51 L47 50 L40 61 L33 50z" fill="${col}"/>
+ <rect x="35" y="41" width="10" height="11" fill="${skin}"/>
+ <ellipse cx="40" cy="31" rx="13.5" ry="15" fill="${skin}"/>
+ <circle cx="35" cy="31" r="1.7" fill="#1d1412"/><circle cx="45" cy="31" r="1.7" fill="#1d1412"/>
+ <path d="M36 40 Q40 42.5 44 40" stroke="#5a2a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+ ${must}${hairs2[look]||hairs2.h0}</svg>`;
+}
+
+/* ============ SALONDA OLAY (CMK 203) ============ */
+const CROWD={
+ kazan:'Arka sıralardan bir bakırcı bağırdı: “Benim kazanım da geçen bayram doğurmuştu, hâlâ dönmedi!” Salon kahkahaya boğuldu, biri tencere kapağı çalıyor.',
+ perde:'Bir Karagöz hayranı perde çubuğuyla sırayı dövüyor: “Karagöz’e özgürlük!” Karşı sıradan “Hacivat haklı!” sesleri yükseliyor.',
+ kanat:'Bir grup Galatalı ayağa kalkıp kanat çırpma taklidi yapıyor; biri müştekinin tarafına simit fırlattı.',
+ elma:'Seyircilerden biri cebinden bir elma çıkarıp kürsüye doğru uzatıyor: “Bu da benden Hâkim Bey, kimseye söylemem!”',
+ kaf:'Takipçiler hep birlikte “Si-murg! Si-murg!” diye tempo tutuyor; biri papağan sesi çıkarıyor.',
+ pist:'Arka sıradaki bir emlakçı ayağa kalkıp yüksek sesle daire pazarlamaya başladı: “Pist gitti ama manzara duruyor, kaçırmayın!”'
+};
+function crowdEvent(cid){
+ return {k:'ask',w:'hakim',evt:1,crowd:CROWD[cid]||'Salonda bir uğultu yükseliyor; seyirciler kendi aralarında tartışmaya başladı.',p:'Salonda düzen bozuldu. Ne yaparsınız?',o:[
+  {q:'Tokmağı vurup salonu uyarırım; devam eden olursa o kişiyi salondan çıkartırım.',a:'Tok! Salon bir anda sustu. Kâtip zapta geçti: “Dinleyiciler uyarıldı.”',good:true,why:'Doğru ve ölçülü. Düzeni sağlamak size aittir; düzeni bozan kişi salondan çıkarılabilir: [[CMK 203]].',gavel:1},
+  {q:'Duruşmayı kapatır, bütün dinleyicileri dışarı çıkarırım.',a:'Basın sıraları da boşaldı. Müdafi “Aleniyet ilkesi!” diye not alıyor.',good:false,why:'Duruşmalar herkese açıktır. Tek tek düzeni bozanlar çıkarılır, bütün salonu boşaltmak orantısızdır: [[CMK 203]].'},
+  {q:'Gürültü yapanı hemen dört gün disiplin hapsine gönderirim.',a:'Seyirci sapsarı kesildi. Müdafi kaşlarını kaldırdı.',good:false,why:'Disiplin hapsi, salondan çıkarılmaya direnen kişi içindir; önce uyarı ve çıkarma gelir: [[CMK 203]].'},
+  {q:'Hiçbir şey yapmam, biraz neşe iyidir.',a:'Gürültü büyüdü, tanık ne dediğini unuttu.',good:false,why:'Duruşmanın düzenini sağlamak mahkeme başkanının görevidir: [[CMK 203]].'}
+ ]};
+}
+CASES.forEach(c=>{if(!c.script.some(s=>s.evt))c.script.splice(Math.min(3,c.script.length),0,crowdEvent(c.id))});
+
+/* ============ ÇEVRİMDIŞI SORGU BİLGİSİ ============
+   Yapay zekâ yokken serbest sorulara verilen cevaplar.
+   [anahtar kelimeler, cevap, zapta geçen bilgi (ya da null), isabet 0-3] */
+const KNOW={
+kazan:{
+ sanik:[
+  [['nerede','şimdi','iade','geri ver','getirdin'],'Dün, mahkemeden önce Yusuf Ağa’nın kapısına bıraktım. Muhtar da gördü. Belki dirilmiştir diye düşündüm.','Kazan hükümden önce iade edilmiş (muhtar görmüş).',3],
+  [['neden','niye','amaç','sebep'],'Düğün yemeği için almıştım. Sonra kazan bizde kalınca… alıştık birbirimize efendim.','Kazan düğün yemeği için alınmış, sonra alıkonulmuş.',2],
+  [['tencere','doğur','yavru'],'Kazanın içine küçük tencereyi ben koydum. Ağa da sevinerek aldı; doğuma itiraz etmedi.','Tencereyi sanık kazanın içine koymuş.',2],
+  [['inandı','inanır','gerçekten','öldü'],'Doğurduğuna inanan, öldüğüne de inanır efendim. Mantık bunu gerektirir.',null,1],
+  [['ne zaman','kaç gün','süre'],'Bir haftalığına almıştım. Üç hafta oldu galiba… Kazan yasında geçen günleri saymadım.','Kazan bir haftalığına verilmiş, süre aşılmış.',2],
+  [['suçlu','itiraf','dolandır','yalan'],'Müdafiim susmamı söylüyor efendim. Susmak da bir cevaptır.',null,0]
+ ],
+ tanik:[
+  [['amaç','neden verdin','niçin','ne için','ödünç'],'Düğün yemeği için, bir haftalığına ödünç verdim. Ertesi gün tencereyi getirince sevindim, ikinci sefer gönül rahatlığıyla verdim.','Kazan belirli amaçla, bir haftalığına teslim edilmiş.',3],
+  [['geri','iade','kapı','şimdi'],'Dün sabah kapımın önünde buldum. İçinde de bir not vardı: “Mevla rahmet eylesin, dirildi.”','Müşteki kazanı geri aldığını kabul ediyor.',3],
+  [['tencere','doğur','inandın'],'Doğurduğuna inanmadım tabii, ama tencere bedavaya gelince ses etmedim. Kim etmez?','Müşteki “doğurma”ya gerçekten inanmamış: hile şüpheli.',3],
+  [['gece','kiler','eve gir','kroki'],'O geceyi konuşmasak olur mu Hâkim Bey? Kazanımı arıyordum yalnızca…','Müşteki gece izinsiz eve girdiğini ima ediyor.',2],
+  [['değer','fiyat','kaç akçe','para'],'Has bakırdır efendim, kırk akçe eder. Annemden kalma.',null,1]
+ ]},
+perde:{
+ sanik:[
+  [['ne dedin','söyledin','kitap kurdu','ukala'],'“Kavuklu kitap kurdu” dedim efendim. Ama sevgiyle! Kurt da sonuçta okuyor.','Sanık sözleri söylediğini kabul ediyor.',2],
+  [['o ne dedi','hacivat ne','cevap','karşılık','kalın kafa'],'O da bana hemen “kalın kafalı cahil” dedi. Üç yüz kişi duydu. Kafam kalın olabilir ama kulağım incedir.','Hacivat da hakaretle karşılık vermiş.',3],
+  [['metin','senaryo','doğaçla','yazılı'],'Metinde yoktu, içimden geldi. Hayali Ali Usta da şahittir.','Sözler senaryoda yoktu, doğaçlamaydı.',2],
+  [['pişman','özür'],'Özür dilerim ama Hacivat da dilesin! Perdede eşitlik isterim.',null,1]
+ ],
+ tanik:[
+  [['ne dediniz','siz ne','cevap','karşılık','sonra'],'Efendim, nezaketen ve ilmî bir üslupla kendisine kalın kafalı bir cahil olduğunu hatırlattım.','Müşteki de hakaretle karşılık verdiğini kabul ediyor.',3],
+  [['uzlaş','barış'],'Bu zatla uzlaşmak, gölgeyle güreşmektir efendim. Uzlaşma bir haktır, zorunluluk değil.',null,1],
+  [['seyirci','kaç kişi','yayın','canlı'],'Salonda üç yüz kişi vardı, bir de canlı yayın. Bütün Bursa duydu efendim.','Söz alenen, canlı yayında söylenmiş.',2],
+  [['ne hissettin','üzül','onur'],'Şerefim kavuğumdan yüksektir efendim. Rencide oldum.',null,1]
+ ],
+ usta:[
+  [['metin','senaryo','yazdın','replik','doğaçla'],'Repliği ben yazmadım, Karagöz doğaçladı. Hacivat’ın cevabı da metinde yoktu; ikisi de kendinden ekledi.','Her iki taraf da sözlerini kendisi eklemiş: karşılıklı.',3],
+  [['seyirci','salon','yayın'],'Salon tıklım tıklımdı, canlı yayın da vardı. Seyirci önce güldü, sonra “Ooo!” dedi.',null,1],
+  [['kim başladı','ilk','önce'],'Önce Karagöz söyledi, Hacivat hemen ardından cevap verdi. Bir saniye bile geçmedi.','Hakaretler aynı anda, karşılıklı söylenmiş.',3]
+ ]},
+kanat:{
+ sanik:[
+  [['rüzgar','rüzgâr','lodos','hava'],'İnişe geçerken ani bir lodos çıktı efendim. Kanatlarımı yatırıp boş tarafa yöneldim ama rüzgâr tezgâha savurdu.','İniş anında ani lodos çıkmış.',3],
+  [['kast','bilerek','nişan','istedin'],'Tezgâha nişan almak mı? Simit severim ama o kadar değil. Kalabalıktan uzaklaşmaya çalıştım.','Sanık zararı kasten vermediğini söylüyor.',2],
+  [['karakol','ifade','tehdit','zorla'],'Karakolda “İtiraf etmezsen kanatlarını kırarız” dediler. Kanatlarım için her şeyi söylerdim.','Kolluk ifadesi tehditle alınmış.',3],
+  [['izin','ruhsat','kim izin'],'Uçmak için izin alınacak bir makam yoktu efendim; ben ilk uçan oldum.',null,1],
+  [['zarar','öde','tazmin','simit'],'Rıza Usta’ya kırk simidin parasını vermeyi teklif ettim, “Önce mahkeme” dedi.','Sanık zararı ödemeyi teklif etmiş.',2]
+ ],
+ tanik:[
+  [['uzak','mesafe','insanlar','kalabalık','rota'],'En yakın kişi elli arşın uzaktaydı. Sanık, kanatlarını yatırarak kalabalıktan uzaklaşmaya çalıştı; tezgâha rüzgâr yüzünden çarptı.','Kimse yakın değildi: somut tehlike şüpheli.',3],
+  [['rüzgar','rüzgâr','lodos'],'İnişten hemen önce ani bir lodos esti. Böyle bir rüzgâr kartalı bile savurur.','Kaza, ani rüzgâr nedeniyle.',3],
+  [['kast','bilerek'],'Kasıt benim ölçebileceğim bir şey değil efendim; ben rüzgârı ölçerim. Ama manevra kaçınma yönündeydi.',null,2]
+ ],
+ simitci:[
+  [['zarar','kaç','ne kadar','değer'],'Kırk simit, bir tepsi susam, bir de tezgâh. Üç yüz akçe tutar efendim.','Zarar 300 akçe.',2],
+  [['bilerek','kasten','nişan'],'Valla bilerek düştüğünü sanmam. Havada çırpındı durdu, sonra pat diye tezgâha.','Müşteki de kast görmüyor.',3],
+  [['tehlike','yaralan','kimse'],'Kimse yaralanmadı, bir tek simitler şehit oldu.','Kimse yaralanmamış.',2],
+  [['ödeme','teklif','para'],'Parasını vermek istedi, ben de önce bir hâkim görsün dedim.',null,1]
+ ]},
+elma:{
+ sanik:[
+  [['neden','niye','kimin için','sebep'],'Anam üç gündür hastaydı, evde bir dilim ekmek yoktu. Ona götürecektim. Duvarı aşarken bile utandım.','Elmalar aç ve hasta anne için alınmış: ağır ve acil ihtiyaç.',3],
+  [['karakol','ifade','avukat','müdafi','bütün bahçe'],'Karakolda avukatım yoktu. “Söyle de çık” dediler, ben de ne istedilerse söyledim. Bahçeyi soymak mı? Üç elmayı zor taşıdım.','Kolluk ifadesi müdafi olmadan alınmış, duruşmada kabul edilmiyor.',3],
+  [['kaç','tane','elma'],'Üç tane efendim. Biri de kurtluydu, onu kurda bıraktım aslında.','Sadece üç elma alınmış.',1],
+  [['kaç','kaçtın','yakala'],'Kaçmadım. Bahçıvan amca yakalayınca ağladım, elmaları da gösterdim.',null,2]
+ ],
+ tanik:[
+  [['açık','halk','kapalı','kimin','meyvelik','hizmet'],'Halka kapalı, padişahın kendi meyveliği. Elmaları saray mutfağı kullanır.','Bahçe kamu hizmetine açık değil: nitelikli hırsızlık şüpheli.',3],
+  [['ne yaptı','kaç','yakala','direndi'],'Kaçmadı, ağladı. Cebinde üç elma vardı, birini anasına götürecekmiş diye sayıkladı.','Sanık kaçmamış, pişmanlık göstermiş.',2],
+  [['değer','fiyat','akçe'],'Pazarda üç elma on beş akçe eder. Biri kurtlu, o sayılmaz bence.','Malın değeri çok az (15 akçe).',3]
+ ]},
+kaf:{
+ sanik:[
+  [['ilan','vaat','dipnot','yıldız','hayal'],'İlanın altında yıldız var efendim: “Bu tur hayal gücü içerir.” Hayal gücü de turun dâhilindeydi.','İlanda “hayal gücü içerir” uyarısı var.',2],
+  [['program','sözleşme','neler','yerine'],'Programdaki her şeyi yaptık: Kayseri, Erciyes, Papağan Simurg, halı mağazası. Halıların uçmadığını da mağazada söyledik.','Sözleşmedeki program eksiksiz yerine getirilmiş.',3],
+  [['para','iade','ücret','9.999'],'İsteyen olursa papağan fotoğrafını sildirir, parayı iade ederim. Kimse istemedi.',null,1],
+  [['şifre','hesap','dm'],'Hesabıma biri girmiş, şifremi “kafdagi123” diye tahmin etmiş. Şifre gizemli değildi, kabul.','Müşteki sanığın hesabına izinsiz girmiş.',2]
+ ],
+ tanik:[
+  [['inandın','gerçek','biliyor','masal','aldat'],'Açıkçası… hayır. Kaf Dağı’nın masal olduğunu biliyordum. Ama konuşan kuş bekliyordum; papağan sadece “Merhaba” dedi.','Müşteki aldatılmadığını kabul ediyor: hile yok.',3],
+  [['şikayet','şikâyet','neden','memnun'],'Halı mağazasında halı almam için çok ısrar ettiler. Bir de papağan beni ısırdı.','Şikâyet hizmet kalitesine ilişkin.',2],
+  [['program','sözleşme','imza'],'Programı imzaladım, evet. Hepsi yapıldı… teknik olarak.','Program eksiksiz uygulanmış.',3],
+  [['şifre','hesap','dm','ekran'],'O mesajları… biraz araştırmacı gazetecilik yaptım diyelim. Şifresi çok kolaydı.','Deliller izinsiz hesaba girilerek elde edilmiş.',2]
+ ]},
+pist:{
+ sanik:[
+  [['şimdi','bugün','yıktın','uygun','ruhsat'],'Kaçak iki katı ve pisti yıktırdım efendim. Bina artık ruhsattaki gibi beş kat. Komşular helikopter sesini özlüyor.','Kaçak kısımlar yıkılmış, yapı ruhsata uygun hâle getirilmiş.',3],
+  [['neden','niye','helikopter'],'Mimar Sinan rüyamda “Bir kat daha çık evladım” dedi. İki kat çıktım, fazla itaatkârım.',null,1],
+  [['sat','daire','reklam'],'İlan verdim ama satış yapmadım. Herkes “Pist nerede?” diye sordu.',null,1],
+  [['drone','video','pencere'],'Rakibim drone’u yatak odamın penceresine kadar soktu. Pijamalarım internette.','Drone videosu özel hayatı ihlal ederek çekilmiş.',2]
+ ],
+ tanik:[
+  [['uygun','ruhsat','bugün','kontrol','yerinde'],'Evet. Yerinde kontrol ettik: 5 kat, ruhsattaki projeyle birebir aynı. Çatıdaki “H” harfini de sildiler.','İmar müdürlüğü yapının ruhsata uygun olduğunu doğruluyor.',3],
+  [['ne zaman','tarih','yık'],'Yıkım iddianame düzenlendikten sonra, kovuşturma sürerken yapıldı. Yazımız da duruşmadan önce geldi.','Uygunluk, hükümden önce sağlanmış.',3],
+  [['tehlike','statik','güvenli'],'Statik rapor temiz. Pist kaldırıldığı için artık kimse inmeye çalışmıyor.',null,1]
+ ]}
+};
+const ROLE={
+ savci:[[['mütalaa','talep','ne istiyorsunuz','ceza'],'Sayın Başkan, iddianamedeki görüşümü koruyorum: sanığın sevk maddesinden cezalandırılmasını talep ediyorum. Ama mahkemeniz fiile bağlıdır, nitelendirmeye değil; takdir sizindir.',null,1],
+  [['delil','kanıt','ispat'],'Dosyadaki hukuka uygun deliller iddiamızı destekliyor efendim. Hukuka aykırı olanları ben de savunmam; [[CMK 217]] açık.',null,1]],
+ avukat:[[['talep','savunma','ne istiyorsunuz','beraat'],'Müvekkilimin beraatini, olmazsa kanundaki bütün lehe hükümlerin uygulanmasını talep ediyorum Sayın Başkan.',null,1],
+  [['delil','kanıt','hukuka aykırı'],'Hukuka aykırı yollarla elde edilen hiçbir şey hükme esas alınamaz efendim: [[AY 38]], [[CMK 206]]. Dosyada bunun örnekleri var.',null,1]]
+};
+const DEFAULTS={
+ sanik:['Efendim, bu konuda söyleyeceklerimi müdafiim söyledi. Daha fazlasını hatırlamıyorum.','Susma hakkımı kullanıyorum ama kibarca efendim.','Vallahi billahi, niyetim kötü değildi Hâkim Bey.'],
+ tanik:['Bunu bilmiyorum efendim, ben sadece gördüğümü anlatabilirim.','Bu sorunun cevabı benim bilgim dışında Sayın Başkan.','Hatırlamıyorum. Olay sırasında başka yere bakıyordum.'],
+ savci:['Sayın Başkan, bu konuda iddianamedeki görüşümü koruyorum.','Kamu adına konuşuyorum efendim: dosya ortadadır.'],
+ avukat:['Sayın Başkan, müvekkilim lehine olan her şeyin dikkate alınmasını rica ediyorum.','Bu konuda savunmamız dosyadadır efendim.']
+};
+
+/* ============ DURUM ============ */
+const KEY='kursu-v1';
+let SAVE={done:{}};
+try{SAVE=JSON.parse(localStorage.getItem(KEY))||SAVE}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
+let S={v:'home'};
+const app=document.getElementById('app');
+const C=()=>CASES.find(c=>c.id===S.cid);
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=t=>String(t).replace(/\[\[([^\]]+)\]\]/g,(m,k)=>LAW[k]?`<button class="lw" data-law="${k}">${k}</button>`:k);
+const hs=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))%9973;return x};
+const ord=(n,seed)=>[...Array(n).keys()].sort((a,b)=>hs(seed+'|'+a)-hs(seed+'|'+b));
+const fmtM=m=>{const tot=Math.round(m*30);let y=Math.floor(tot/360),r=tot-y*360,mo=Math.floor(r/30),d=r-mo*30;const p=[];if(y)p.push(y+' yıl');if(mo)p.push(mo+' ay');if(d)p.push(d+' gün');return p.join(' ')||'0 gün'};
+
+/* ---------- ikonlar ---------- */
+const IC={
+doc:'<path d="M7 3h10l4 4v14H7z" fill="#fff"/><path d="M10 10h8M10 14h8M10 18h5" stroke="#5a3422" stroke-width="1.6"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="#fff"/><circle cx="12" cy="12" r="3.4" fill="#8c1c2c"/>',
+pot:'<path d="M4 9h16l-2 10H6z" fill="#fff"/><path d="M2 9h20" stroke="#fff" stroke-width="2"/><path d="M9 6c0-2 6-2 6 0" stroke="#fff" stroke-width="2" fill="none"/>',
+img:'<rect x="3" y="5" width="18" height="14" rx="2" fill="#fff"/><path d="M5 17l5-6 4 4 2-2 3 4z" fill="#5a3422"/>',
+tv:'<rect x="2" y="5" width="20" height="13" rx="2" fill="#fff"/><path d="M9 21h6M10 10l5 2.5-5 2.5z" stroke="#5a3422" stroke-width="1.6" fill="#8c1c2c"/>',
+phone:'<rect x="7" y="2" width="10" height="20" rx="2" fill="#fff"/><path d="M10 6h4M10 9h4M10 12h2" stroke="#5a3422" stroke-width="1.6"/>',
+book:'<path d="M4 4h7c1 0 1 1 1 1v15s0-1-1-1H4zM20 4h-7c-1 0-1 1-1 1v15s0-1 1-1h7z" fill="#fff"/>'
+};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.doc}</svg>`;
+const avatar=(p,id)=>`<div class="av" style="border-color:${id==='avukat'?'#2fa36b':id==='hakim'||id==='savci'?'#c9384d':p.k||'#8a7a6a'};background:#2a1a14" aria-hidden="true">${portrait(p,id||'x',S.cid)}</div>`;
+
+/* ---------- mahkeme salonu çizimi ---------- */
+function person(x,y,collar,skin,hat,s=1){
+ return `<g transform="translate(${x} ${y}) scale(${s})">
+ <path d="M-26 60 Q-26 14 0 14 Q26 14 26 60z" fill="#141010"/>
+ <path d="M-12 16 L0 34 L12 16z" fill="${collar}"/>
+ <path d="M-14 16 Q0 26 14 16 L12 14 Q0 22 -12 14z" fill="${collar}"/>
+ <circle cx="0" cy="0" r="14" fill="${skin}"/>
+ ${hat||''}
+ </g>`;
+}
+function courtSVG(){
+ return `<svg viewBox="0 0 600 330" role="img" aria-label="Mahkeme salonu: ortada hâkim, yanında aynı kürsüde savcı, aşağıda avukat ve sanık">
+ <rect width="600" height="330" fill="#4a2a1c"/>
+ ${[0,1,2,3,4,5].map(i=>`<rect x="${i*100+8}" y="10" width="84" height="150" rx="4" fill="#5a3422"/>`).join('')}
+ <rect x="150" y="20" width="300" height="34" rx="4" fill="#f3ebe7"/>
+ <text x="300" y="43" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="17" fill="#8c1c2c">ADALET MÜLKÜN TEMELİDİR</text>
+ <g transform="translate(470 30)"><rect width="56" height="38" fill="#e30a17"/><circle cx="21" cy="19" r="10" fill="#fff"/><circle cx="24" cy="19" r="8" fill="#e30a17"/><path d="M33 19l9-3-6 7v-8l6 7z" fill="#fff"/></g>
+ ${person(300,96,'#c9384d','#e9c4a4','',1.05)}
+ ${person(410,102,'#c9384d','#c99a78','<path d="M-14 -4 Q0 -20 14 -4" fill="#2a1a10"/>',.95)}
+ ${person(190,104,'#6a5a55','#f0d0b0','<path d="M-14 -3 Q0 -18 14 -3 L14 4 Q0 -8 -14 4z" fill="#7a4b2a"/>',.85)}
+ <rect x="110" y="150" width="380" height="62" rx="6" fill="#7a4a30"/>
+ <rect x="110" y="150" width="380" height="10" fill="#9a6440"/>
+ <text x="300" y="190" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="13" fill="#f3d9b8">HÂKİM</text>
+ <text x="410" y="190" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="13" fill="#f3d9b8">SAVCI</text>
+ <text x="190" y="190" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="13" fill="#f3d9b8">KÂTİP</text>
+ <rect x="0" y="212" width="600" height="118" fill="#3a2016"/>
+ ${person(110,246,'#2fa36b','#f0c8a0','<path d="M-14 -2 Q-4 -22 14 -6 L16 10 Q8 -8 -14 6z" fill="#1d1412"/>',.9)}
+ <rect x="50" y="276" width="130" height="40" rx="5" fill="#7a4a30"/>
+ <text x="115" y="301" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="12" fill="#f3d9b8">MÜDAFİ</text>
+ <g transform="translate(300 254)"><path d="M-20 56 Q-20 12 0 12 Q20 12 20 56z" fill="#8a6a4a"/><circle cx="0" cy="0" r="13" fill="#e9c4a4"/><path d="M-13 -4 Q0 -18 13 -4" fill="#3a2a1a"/></g>
+ <rect x="262" y="290" width="76" height="30" rx="4" fill="#7a4a30"/>
+ <text x="300" y="310" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="12" fill="#f3d9b8">SANIK</text>
+ <g transform="translate(480 262)"><rect x="-40" y="20" width="80" height="44" rx="4" fill="#7a4a30"/><text x="0" y="47" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="12" fill="#f3d9b8">TANIK</text></g>
+ <g transform="translate(300 118)" fill="#f2b134"><rect x="-3" y="-2" width="6" height="22"/><rect x="-16" y="-6" width="32" height="8" rx="3"/></g>
+ </svg>`;
+}
+
+/* ---------- puanlama ---------- */
+function chargeScore(ch,v){
+ const o=ch.o.find(x=>x.id===v?.opt);if(!o)return {pts:0,max:65,o:null};
+ let pts=o.s,flags=[],final=null;
+ if(o.pen){
+  const p=o.pen,base=v.base??p.min;final=base;
+  p.mods.forEach(m=>{if(v.mods?.[m.id])final*=m.f});
+  if(base>=p.ideal[0]&&base<=p.ideal[1])pts+=5;else flags.push('Temel ceza alt sınırdan gerekçesiz uzaklaştı ([[TCK 61]]).');
+  let ok=0;p.mods.forEach(m=>{const on=!!v.mods?.[m.id];if(m.need===0||(m.need===1)===on)ok++;else flags.push(on?`Yanlış uygulama: ${m.l}`:`Eksik indirim/artırım: ${m.l}`)});
+  pts+=Math.round(10*ok/p.mods.length);
+  const e=p.exec.find(x=>x.id===v.exec);
+  if(!e)flags.push('İnfaz şekli seçilmedi.');
+  else if(final>e.max){flags.push(`${e.l} için sonuç ceza fazla (${fmtM(final)}). Bu kanuna aykırılık bozma sebebidir.`);v._bad=1}
+  else pts+=e.s;
+ }
+ return {pts:Math.min(65,pts),max:65,o,flags,final};
+}
+function caseScore(cs,st){
+ let pts=0,max=0,bad=false,low=false;const items=[];
+ cs.evidence.forEach((e,i)=>{max+=5;const on=st.ev[i];if(on!==undefined&&(on==='y')===e.ok)pts+=5});
+ cs.script.forEach((s,i)=>{if(s.k==='obj'){max+=8;if(st.ans[i]===s.c)pts+=8}if(s.k==='ask'){max+=6;if(s.o[st.ans[i]]?.good)pts+=6}});
+ const ch=cs.charges.map((c,i)=>{const v=st.ver[i]||{};v._bad=0;const r=chargeScore(c,v);pts+=r.pts;max+=r.max;if(v._bad)bad=true;if(!r.o||r.o.s<25)low=true;return r});
+ const pct=Math.round(pts/max*100);
+ const yg=bad||low?'bozma':pct>=80?'onama':'duz';
+ return {pct,ch,yg};
+}
+const RANKS=[[0,'Hâkim adayı'],[150,'Asliye Ceza Hâkimi'],[300,'Kıdemli Hâkim'],[420,'Ağır Ceza Başkanı'],[520,'Yargıtay Üyesi']];
+function career(){
+ const d=Object.values(SAVE.done);const tot=d.reduce((a,b)=>a+b.pct,0);
+ const pub=Math.max(0,Math.min(100,50+d.reduce((a,b)=>a+(b.pub||0),0)));
+ let r=RANKS[0][1],nx=RANKS[1];for(let i=0;i<RANKS.length;i++)if(tot>=RANKS[i][0]){r=RANKS[i][1];nx=RANKS[i+1]}
+ const on=d.filter(x=>x.yg==='onama').length;
+ return {tot,pub,r,nx,on,n:d.length};
+}
+
+/* ============ EKRANLAR ============ */
+function render(){
+ const v=S.v;
+ if(v==='home')app.innerHTML=home();
+ else if(v==='case')app.innerHTML=caseView();
+ else if(v==='quiz')app.innerHTML=quizView();
+ if(!S.keepScroll)window.scrollTo?.(0,0);S.keepScroll=0;
+ document.getElementById('fab').classList.toggle('show',v==='case'&&S.step===2);
+ const log=document.getElementById('log');
+ if(log){const k=S.cid+'|'+S.step;if(S._lk!==k){S._lk=k;S._seen=0}const ch=[...log.children];ch.slice(S._seen).forEach(e=>e.classList.add('anim'));S._seen=ch.length}
+}
+function home(){
+ const k=career();
+ const g=S.gen||{};
+ return `<div class="hero"><div class="wrap grid">
+  <div>
+   <div class="kick">⚖ Türk ceza yargılaması simülasyonu</div>
+   <h1>Kürsü <em>sizin.</em></h1>
+   <p>Savcıyı ve müdafiyi dinleyin, delilleri ayıklayın, itirazlara karar verin. Tanığa, sanığa, savcıya ve avukata aklınıza gelen her soruyu sorun; cevaplar canlı gelsin. Sonra TCK ve CMK’ye göre hükmü kurun: kararınız Yargıtay’a da, gazetelere de gidecek.</p>
+   <div class="stats">
+    <div class="stat"><b>${esc(k.r)}</b><span>${k.nx?`Sonraki rütbe: ${k.nx[1]} (${k.nx[0]-k.tot} puan)`:'En yüksek rütbe'}</span></div>
+    <div class="stat"><b>${k.tot}</b><span>Kariyer puanı</span></div>
+    <div class="stat"><b>${k.on}/${k.n}</b><span>Yargıtay onaması</span></div>
+    <div class="stat"><b>%${k.pub}</b><span>Kamuoyu güveni</span><div class="meter"><i style="width:${k.pub}%"></i></div></div>
+   </div>
+  </div>
+  <div class="scene">${courtSVG()}</div>
+ </div></div>
+ <section style="padding-top:0"><div class="wrap"><div class="feat">
+  <div><b>Serbest sorgu</b><p>Hazır seçeneklerle yetinmeyin: herkese kendi sorunuzu yazın. Yönlendirici ya da aşağılayıcı soruya karşı taraf itiraz eder.</p></div>
+  <div><b>Gerçek usul</b><p>Kimlik tespitinden son söze CMK sırası, salonda düzen ([[CMK 203]]), delil yasakları ve gerekçeli karar.</p></div>
+  <div><b>Ceza hesabı</b><p>Temel ceza, indirimler, HAGB, erteleme, adli para cezası. Hata yaparsanız Yargıtay bozar.</p></div>
+  <div><b>${AI.on()?'Yapay zekâ açık':'Yapay zekâ isteğe bağlı'}</b><p>${AI.on()?'Cevaplar ve yeni davalar yapay zekâyla üretiliyor.':'Çevrimdışı da oynanır. Yapay zekâyı açınca cevaplar canlı üretilir.'}</p></div>
+ </div></div></section>
+ <section style="padding-top:8px"><div class="wrap">
+  <div class="sechd"><div><h2 style="margin:0">Dava dosyaları</h2><p class="note">Her dava 5-10 dakika sürer. Tekrar oynayınca en iyi puanınız kalır.</p></div></div>
+  <div class="cases">${CASES.map(c=>{const d=SAVE.done[c.id];const s=who('sanik',c);return `<div class="card">
+   <div class="cover" style="--c1:${c.gen?'#5a4520':s.c};--c2:${c.gen?'#2a1d0c':'#1a0f0c'}"><span class="tag ${c.tag==='Medyatik'?'g':c.gen?'ai':''}">${esc(c.tag)}</span><div class="seal" style="border-color:${s.k}">${portrait(s,'sanik',c.id)}</div></div>
+   <div class="body"><h3>${esc(c.title)}</h3><div class="era">${esc(c.era)}</div><p>${esc(c.blurb)}</p>
+   <div class="go"><span class="note">${d?`En iyi: %${d.pct} · ${d.yg==='onama'?'Onandı':d.yg==='duz'?'Düzeltilerek onandı':'Bozuldu'}`:'Henüz görülmedi'}</span>
+   <span>${c.gen?`<button class="btn alt sm" data-delgen="${c.id}" aria-label="Davayı sil">Sil</button> `:''}<button class="btn" data-open="${c.id}">${d?'Yeniden gör':'Davayı aç'}</button></span></div></div></div>`}).join('')}
+  <div class="card gen"><div class="body" style="gap:10px;width:100%">
+   <span class="tag ai">Yapay zekâ</span><h3>Yeni dava üret</h3>
+   ${AI.on()?`<p>Bir tema yazın ya da boş bırakın: tarihî, folklorik ya da medyatik, komik ve öğretici yeni bir dosya hazırlanır.</p>
+    <input id="gtheme" value="${esc(g.theme||'')}" placeholder="Örn. Lale Devri’nde lale borsası" style="font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);width:100%" ${g.busy?'disabled':''}>
+    ${g.busy?`<p class="note" id="genmsg" aria-live="polite">${esc(g.msg)}</p><p class="note">Bu bir iki dakika sürebilir.</p><button class="btn alt" data-genstop="1">Durdur</button>`:`${g.err?`<div class="fb no">${esc(g.err)}</div>`:''}<button class="btn gold" data-gen="1">Davayı üret</button>`}`:
+   `<p>Bu özellik yapay zekâ gerektirir.</p><button class="btn alt" data-aiopen="1">Yapay zekâ ayarları</button>`}
+  </div></div>
+  </div>
+ </div></section>
+ <section style="background:linear-gradient(180deg,transparent,#160e0c)"><div class="wrap">
+  <h2>Salondakiler</h2>
+  <div class="cast">
+   <div class="card">${avatar(P.savci,'savci')}<div><h3>Savcı Haşmet Demirkol</h3><p>Her olaya en ağır maddeden bakar. Kürsüde sizinle aynı hizada oturur; bu düzen “silahların eşitliği” açısından hep tartışılır.</p></div></div>
+   <div class="card">${avatar(P.avukat,'avukat')}<div><h3>Av. Nazlı Kirazoğlu</h3><p>Yeşil yakalı cübbesiyle yaratıcı savunmaların ustası. Bazen fazla yaratıcı; itirazlarını dikkatle tartın.</p></div></div>
+   <div class="card">${avatar(P.hakim,'hakim')}<div><h3>Siz</h3><p>Kırmızı yakalı cübbe sizde. Ne savcının ne kamuoyunun talimatı bağlar; yalnızca Anayasa, kanun, hukuk ve vicdanınız.</p></div></div>
+  </div>
+ </div></section>
+ <section><div class="wrap" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+  <div><h2>Hukuk testi</h2><p style="margin:0">Davalarda geçen kuralları ${QUIZ.length} soruyla pekiştirin.</p></div>
+  <button class="btn gold" data-quiz="1">Teste başla</button>
+ </div></section>`.replace(/\[\[([^\]]+)\]\]/g,m=>L(m));
+}
+
+const STEPS=['Dosya','Deliller','Duruşma','Hüküm','Sonuç'];
+function startCase(id){freeCtl?.abort();S={v:'case',cid:id,step:0,ev:{},ans:{},at:0,ver:{},res:null,free:[],fto:'sanik',gerekce:'',rev:null};render()}
+function caseView(){
+ const cs=C();
+ const canGo=i=>i===0||(i===1)||(i===2&&Object.keys(S.ev).length===cs.evidence.length)||(i===3&&S.at>=cs.script.length)||(i===4&&!!S.res);
+ return `<div class="casehead"><div class="wrap">
+  <div class="era">${esc(cs.court)} · ${esc(cs.era)}</div>
+  <h2 style="margin:4px 0 6px">${esc(cs.title)}</h2>
+  <div class="steps">${STEPS.map((s,i)=>`<button data-step="${i}" class="${S.step===i?'on':i<S.step?'done':''}" ${canGo(i)?'':'disabled'}>${i+1}. ${s}</button>`).join('')}</div>
+ </div></div>
+ <div class="pane ${S.step===2?'wide':''}">${[stFile,stEv,stCourt,stVerdict,stResult][S.step](cs)}</div>`;
+}
+function stFile(cs){
+ return `<div class="doc paperish"><span class="stamp">T.C.</span><h3>Tensip zaptı</h3><dl>${Object.entries(cs.file).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${L(esc(v).replace(/\[\[|\]\]/g,m=>m))}</dd>`).join('')}</dl></div>
+ <div class="doc paperish"><h3>İddianame özeti</h3><p style="margin:0">${L(cs.indictment)}</p></div>
+ <p class="note">Renkli kutudaki madde adlarına dokunarak kanunun özetini açabilirsiniz. Savcının seçtiği madde sizi bağlamaz: mahkeme fiile bağlıdır, nitelendirmeye değil.</p>
+ <div class="navrow"><button class="btn alt" data-home="1">Dosyalara dön</button><button class="btn" data-step="1">Delilleri incele</button></div>`;
+}
+function stEv(cs){
+ const all=Object.keys(S.ev).length===cs.evidence.length;
+ return `<p style="margin-top:0">Her delil için karar verin: hükme esas alınabilir mi, yoksa hukuka aykırı ya da ilgisiz olduğu için dışlanmalı mı? Dayanak: [[CMK 206]], [[CMK 217]], [[AY 38]].`.replace(/\[\[([^\]]+)\]\]/g,(m,k)=>L(m))+`</p>
+ ${cs.evidence.map((e,i)=>{const on=S.ev[i];const right=on&&(on==='y')===e.ok;return `<div class="ev"><div class="ic">${ic(e.ic)}</div><div>
+  <h4>${esc(e.n)}</h4><p>${esc(e.d)}</p>
+  <div class="pick"><button data-ev="${i}" data-v="y" class="y ${on==='y'?'on':''}" ${on?'disabled':''}>Hükme esas al</button><button data-ev="${i}" data-v="n" class="n ${on==='n'?'on':''}" ${on?'disabled':''}>Dışla</button></div>
+  ${on?`<div class="fb ${right?'ok':'no'}"><b>${right?'Doğru.':'Hatalı.'}</b> ${L(e.why)}</div>`:''}
+ </div></div>`}).join('')}
+ <div class="navrow"><button class="btn alt" data-step="0">Dosya</button><button class="btn" data-step="2" ${all?'':'disabled'}>Duruşmayı başlat</button></div>`;
+}
+function line(cs,s){const p=who(s.w,cs);return `<div class="say ${s.w==='hakim'?'hakim':''}">${avatar(p,s.w)}<div class="bub"><b>${esc(p.n)}</b>${L(s.t||s.p)}</div></div>`}
+function stCourt(cs){
+ let h='';
+ const fr=(S.free||[]).map((f,i)=>[f,i]);
+ const freeAfter=i=>fr.filter(([f])=>f.at===i).map(([f,j])=>freeHtml(cs,f,j)).join('');
+ for(let i=0;i<=Math.min(S.at,cs.script.length-1);i++){
+  const s=cs.script[i];
+  if(!s.k){h+=line(cs,s)+freeAfter(i);continue}
+  const a=S.ans[i];
+  if(s.k==='obj'){
+   h+=`<div class="objbox"><div class="big">İtiraz!</div>${line(cs,s)}
+   ${a===undefined?`<div class="row2"><button class="btn" data-obj="${i}" data-v="kabul">Kabul</button><button class="btn alt" data-obj="${i}" data-v="ret">Ret</button></div>`:
+   `<div class="fb ${a===s.c?'ok':'no'}"><b>Kararınız: ${a==='kabul'?'Kabul':'Ret'}. ${a===s.c?'Doğru.':'Hatalı.'}</b> ${L(s.why)}</div>`}</div>`;
+  }else{
+   const p=who(s.w,cs);
+   if(s.evt)h+=`<div class="say crowd">${avatar(P.seyirci,'seyirci')}<div class="bub"><b>Dinleyici sıraları</b>${esc(s.crowd)}</div></div>`;
+   h+=`<div class="objbox ${s.evt?'evt':'q'}"><div class="big">${s.evt?'Salonda olay':s.w==='hakim'?'Usul kararı':'Soru sırası sizde'}</div><p style="margin:0">${esc(s.p)}</p>
+   <div class="choices">${ord(s.o.length,cs.id+i).map(j=>{const o=s.o[j];return `<button data-ask="${i}" data-v="${j}" class="${a===j?'on':''}" ${a!==undefined?'disabled':''}>${esc(o.q)}</button>`}).join('')}</div>
+   ${a!==undefined?`${s.w!=='hakim'?`<div class="say" style="margin-top:10px">${avatar(p,s.w)}<div class="bub"><b>${esc(p.n)}</b>${esc(s.o[a].a)}</div></div>`:`<div class="fb mid">${esc(s.o[a].a)}</div>`}
+   <div class="fb ${s.o[a].good?'ok':'no'}"><b>${s.o[a].good?'İsabetli.':'Pek işe yaramadı.'}</b> ${L(s.o[a].why)}</div>`:''}
+   ${a===undefined&&s.w!=='hakim'?`<p class="note" style="margin:10px 0 0">Seçeneklerden birini beğenmediyseniz, sorgu masasından kendi sorunuzu da sorabilirsiniz.</p>`:''}</div>`+freeAfter(i);
+  }
+ }
+ const cur=cs.script[Math.min(S.at,cs.script.length-1)];
+ const waiting=cur.k&&S.ans[Math.min(S.at,cs.script.length-1)]===undefined;
+ const done=S.at>=cs.script.length;
+ return `<div class="court"><div>${stageHtml(cs)}<div class="log" id="log">${h}</div>
+ <div class="navrow">${done?`<span class="note">Duruşma tamamlandı. Hükümden önce dilediğiniz kadar soru sorabilirsiniz.</span><button class="btn gold" data-step="3">Hükme geç</button>`:
+ `<button class="btn alt" data-skip="1" ${waiting?'disabled':''}>Sonuna atla</button><button class="btn" data-next="1" ${waiting?'disabled':''}>${waiting?'Kararınızı bekliyor':'Devam'}</button>`}</div></div>
+ ${deskHtml(cs)}</div>`;
+}
+
+function stVerdict(cs){
+ return `<p style="margin-top:0">Her suçlama için hüküm türünü seçin. Mahkûmiyet seçerseniz temel cezayı, indirim ve artırımları, cezanın nasıl infaz edileceğini de belirleyin. Hüküm türleri: [[CMK 223]].`.replace(/\[\[([^\]]+)\]\]/g,m=>L(m))+`</p>
+ ${cs.charges.map((ch,ci)=>{const v=S.ver[ci]||{};const o=ch.o.find(x=>x.id===v.opt);
+ return `<div class="charge"><h3>${L(ch.n)}</h3>
+  ${ord(ch.o.length,cs.id+'v'+ci).map(j=>ch.o[j]).map(x=>`<label class="opt ${v.opt===x.id?'on':''}"><input type="radio" name="ch${ci}" data-ch="${ci}" value="${x.id}" ${v.opt===x.id?'checked':''}><span>${L(x.l)}</span></label>`).join('')}
+  ${o?.pen?penBox(o.pen,ci,v):''}
+ </div>`}).join('')}
+ <div class="charge gerekce"><h3>Gerekçe <span class="note" style="font-weight:400">(isteğe bağlı)</span></h3>
+  <p class="note" style="margin-top:0">Hangi delillere dayandığınızı, hangilerini neden dışladığınızı ve uyguladığınız maddeleri kısaca yazın: ${L('[[CMK 230]]')}. Sonuç ekranında Yargıtay tetkik hâkimi değerlendirir.</p>
+  <textarea id="gerekce" placeholder="Örn. Müştekinin beyanı ve iade tutanağı birlikte değerlendirildiğinde…">${esc(S.gerekce||'')}</textarea></div>
+ <div class="navrow"><button class="btn alt" data-step="2">Duruşma tutanağı</button><button class="btn gold gavel" data-judge="1" ${cs.charges.every((c,i)=>{const v=S.ver[i];const o=c.o.find(x=>x.id===v?.opt);return o&&(!o.pen||v.exec)})?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><rect x="5" y="4" width="12" height="6" rx="2" fill="#2a1a10"/><rect x="10" y="9" width="2.4" height="11" rx="1" fill="#2a1a10"/></g></svg>Hükmü açıkla</button></div>`;
+}
+
+function penBox(p,ci,v){
+ const base=v.base??p.min;let fin=base;p.mods.forEach(m=>{if(v.mods?.[m.id])fin*=m.f});
+ return `<div class="pen">
+  <label for="b${ci}"><b>Temel ceza</b> [[TCK 61]]: ${fmtM(base)}</label>`.replace(/\[\[([^\]]+)\]\]/g,m=>L(m))+`
+  <input id="b${ci}" type="range" min="${p.min}" max="${p.max}" step="1" value="${base}" data-base="${ci}">
+  <div class="scale"><span>Alt sınır ${fmtM(p.min)}</span><span>Üst sınır ${fmtM(p.max)}</span></div>
+  <h4 style="margin:14px 0 4px">İndirim ve artırımlar</h4>
+  ${p.mods.map(m=>`<label class="chk"><input type="checkbox" data-mod="${ci}" value="${m.id}" ${v.mods?.[m.id]?'checked':''}><span>${L(m.l)}</span></label>`).join('')}
+  <p style="margin:12px 0 4px">Sonuç ceza</p><div class="sent" id="fin${ci}">${fmtM(fin)}</div>
+  <h4 style="margin:14px 0 4px">İnfaz şekli</h4>
+  ${p.exec.map(e=>`<label class="chk"><input type="radio" name="ex${ci}" data-exec="${ci}" value="${e.id}" ${v.exec===e.id?'checked':''}><span>${L(e.l)}${e.max<999?` <span class="note">(sonuç ceza en çok ${fmtM(e.max)})</span>`:''}</span></label>`).join('')}
+ </div>`;
+}
+function stResult(cs){
+ const r=S.res;
+ const yg={onama:['Onama','Yargıtay kararınızı usul ve yasaya uygun buldu.','var(--greensoft)'],duz:['Düzelterek onama','Sonuç doğru, ama ceza hesabında ya da gerekçede düzeltme gerekti.','var(--goldsoft)'],bozma:['Bozma','Yargıtay hükmü bozdu ve dosyayı yeniden görülmek üzere geri gönderdi.','var(--badsoft)']}[r.yg];
+ const papers=['Kürsü Postası','Adliye Muhabiri','Akşam Duruşması'];
+ const iq=r.iq||{n:0,pts:0,clues:[]};
+ const rv=S.rev;
+ return `<div class="score"><div class="ring" style="background:conic-gradient(var(--gold2) ${r.pct*3.6}deg,rgba(255,255,255,.18) 0)"><span style="background:#7a1626;width:90px;height:90px;border-radius:50%;display:grid;place-items:center">%${r.pct}</span></div>
+  <div><h2 style="margin:0">${r.pct>=85?'Yargıtay’a örnek karar':r.pct>=65?'Sağlam bir hüküm':r.pct>=45?'Tartışmalı bir hüküm':'Hukuk fakültesine geri dönüş'}</h2><p style="margin:4px 0 0">Hukuki isabet puanınız. Kariyerinize en iyi puanınız sayılır.</p></div></div>
+ <div class="kpis">
+  <div class="stat"><b>${iq.n}</b><span>Serbest soru</span></div>
+  <div class="stat"><b>${iq.pts}/10</b><span>Sorgu derinliği</span><div class="meter"><i style="width:${iq.pts*10}%"></i></div></div>
+  <div class="stat"><b>${iq.clues.length}</b><span>Zapta geçen yeni olgu</span></div>
+ </div>
+ <div class="yarg" style="background:${yg[2]}"><div><div class="st">Yargıtay: ${yg[0]}</div><div style="font-weight:400">${yg[1]}</div></div></div>
+ ${r.ch.map((c,i)=>`<div class="paper"><div class="mast"><span>${papers[i%3]}</span><span>${esc(cs.court)}</span></div><div class="hl">${esc(c.o.press)}</div></div>
+ <div class="doc"><h3>${L(cs.charges[i].n)}: ${L(c.o.l)}</h3><p style="margin:0 0 8px">${L(c.o.fb)}</p>
+ ${c.final!=null?`<p style="margin:0 0 6px"><b>Sonuç ceza:</b> ${fmtM(c.final)}</p>`:''}
+ ${c.flags?.length?`<ul class="rev">${c.flags.map(f=>`<li>${L(f)}</li>`).join('')}</ul>`:''}
+ ${c.o.best?'':`<div class="fb mid"><b>En isabetli hüküm:</b> ${L(cs.charges[i].o.find(x=>x.best).l)}</div>`}</div>`).join('')}
+ ${(S.gerekce||'').trim()?`<div class="doc"><h3>Gerekçe incelemesi</h3><p class="note" style="margin-top:0">“${esc(S.gerekce.trim().slice(0,240))}${S.gerekce.trim().length>240?'…':''}”</p>
+  ${rv?.busy?'<p><span class="thinking"><i></i><i></i><i></i></span> Tetkik hâkimi okuyor…</p>':rv?`<div class="fb ${rv.p>=7?'ok':rv.p>=4?'mid':'no'}"><b>Tetkik notu: ${rv.p}/10${rv.ai?'<span class="ai-badge">YZ</span>':''}</b><br>${LS(rv.t)}${rv.warn?`<div class="note">${esc(rv.warn)}</div>`:''}</div>`:`<button class="btn alt" data-review="1">Gerekçemi Yargıtay tetkik hâkimine incelet</button>`}</div>`:''}
+ <div class="doc"><h3>Ders notu</h3><p style="margin:0">${L(cs.lesson)}</p></div>
+ <div class="navrow"><button class="btn alt" data-open="${cs.id}">Davayı yeniden gör</button><button class="btn" data-home="1">Dosyalara dön</button></div>`;
+}
+
+/* ---------- test ---------- */
+function quizView(){
+ const q=S.q;
+ if(q.i>=QUIZ.length){const pct=Math.round(q.ok/QUIZ.length*100);
+  return `<div class="pane"><h2>Test bitti: ${q.ok}/${QUIZ.length}</h2><p>${pct>=80?'Kürsüye hazırsınız.':pct>=50?'Fena değil, mevzuat cep kitabına bir göz atın.':'Davaları oynayıp ders notlarını okumak iyi gelecek.'}</p>
+  <div class="navrow"><button class="btn alt" data-home="1">Ana sayfa</button><button class="btn gold" data-quiz="1">Yeniden çöz</button></div></div>`}
+ const [t,opts,ans,ex]=QUIZ[q.i];
+ return `<div class="pane"><p class="note">Soru ${q.i+1}/${QUIZ.length} · Doğru: ${q.ok}</p><h2>${esc(t)}</h2>
+ ${opts.map((o,j)=>`<button class="qopt ${q.a!=null?(j===ans?'ok':j===q.a?'no':''):''}" data-qa="${j}" ${q.a!=null?'disabled':''}>${esc(o)}</button>`).join('')}
+ ${q.a!=null?`<div class="fb ${q.a===ans?'ok':'no'}"><b>${q.a===ans?'Doğru.':'Yanlış.'}</b> ${L(ex)}</div><div class="navrow"><span></span><button class="btn" data-qn="1">${q.i+1<QUIZ.length?'Sonraki soru':'Sonucu gör'}</button></div>`:''}</div>`;
+}
+
+/* ---------- mevzuat çekmecesi ---------- */
+const drawer=document.getElementById('drawer'),lq=document.getElementById('lq'),ll=document.getElementById('lawlist');
+const norm=s=>s.toLocaleLowerCase('tr');
+function drawLaw(hi){
+ const q=norm(lq.value.trim());
+ const rows=Object.entries(LAW).filter(([k,v])=>!q||norm(k+' '+v.join(' ')).includes(q));
+ ll.innerHTML=rows.length?rows.map(([k,v])=>`<div class="law ${k===hi?'hi':''}" id="law-${k.replace(/\s/g,'')}"><b>${k}</b> · ${esc(v[1])}<div class="note">${esc(v[0])}</div><p>${esc(v[2])}</p></div>`).join(''):'<p>Sonuç yok.</p>';
+}
+function openLaw(k){
+ lq.value='';drawLaw(k);drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');
+ if(k)document.getElementById('law-'+k.replace(/\s/g,''))?.scrollIntoView({block:'start'});else lq.focus();
+}
+const closeLaw=()=>{drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true')};
+lq.addEventListener('input',()=>drawLaw());
+document.getElementById('dx').onclick=closeLaw;document.getElementById('dsh').onclick=closeLaw;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLaw()});
+document.getElementById('openLaw').onclick=()=>openLaw();
+document.getElementById('home').onclick=()=>{S={v:'home'};render()};
+document.getElementById('openQuiz').onclick=()=>{S={v:'quiz',q:{i:0,ok:0,a:null}};render()};
+
+/* ============ YAPAY ZEKÂ ============
+   Sıra: 1) Claude (yayınlanmış sürümde, oyuncunun kendi Claude hesabıyla)
+         2) OpenAI anahtarı (depodaki Python sürümüyle aynı sağlayıcı, tarayıcıda saklanır)
+         3) Çevrimdışı mod (hazır cevaplar)                                         */
+const AI={mode:'off',sample:null,denied:false,busy:false,
+ key(){try{return localStorage.getItem('kursu-openai')||''}catch(e){return ''}},
+ model(){try{return localStorage.getItem('kursu-openai-model')||'gpt-4o-mini'}catch(e){return 'gpt-4o-mini'}},
+ pick(){this.mode=this.sample&&!this.denied?'claude':this.key()?'openai':'off';paintAI()},
+ async init(){
+  this.pick();
+  try{if(window.claude&&typeof window.claude.use==='function'){const s=await window.claude.use('sample');if(s){this.sample=s;this.pick()}}}catch(e){}
+ },
+ on(){return this.mode!=='off'},
+ label(){return {claude:'Claude bağlı',openai:'OpenAI bağlı',off:'Çevrimdışı'}[this.mode]},
+ async ask(prompt,{onText,signal,tier}={}){
+  if(this.mode==='claude'){
+   try{const r=await this.sample(prompt,{onText,signal,modelTier:tier||'default',cache:false});return r.text}
+   catch(e){if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e?.code)){this.denied=true;this.pick()}throw e}
+  }
+  if(this.mode==='openai'){
+   const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+this.key()},
+    body:JSON.stringify({model:this.model(),temperature:.8,messages:[{role:'user',content:prompt}]})});
+   if(!r.ok)throw {code:'http_'+r.status,message:(await r.text()).slice(0,200)};
+   const j=await r.json();const t=j.choices?.[0]?.message?.content||'';onText?.({text:t,delta:t});return t;
+  }
+  throw {code:'off'};
+ }
+};
+function paintAI(){
+ const d=document.getElementById('aidot'),l=document.getElementById('ailbl');
+ if(d)d.className='dot'+(AI.on()?' on':'');if(l)l.textContent=AI.on()?AI.label():'Yapay zekâ: kapalı';
+}
+const errMsg=e=>({rate_limited:'Çok sık soru soruldu, biraz bekleyip yeniden deneyin.',not_granted:'Yapay zekâ izni verilmedi; çevrimdışı cevaplara geçildi.',session_expired:'Oturumunuz sona ermiş, yeniden giriş yapın.',refused:'Bu soru yanıtlanamadı, başka türlü sorun.',http_401:'OpenAI anahtarı geçersiz.',http_429:'OpenAI kotası doldu ya da çok sık istek gönderildi.'}[e?.code]||'Yapay zekâ şu an yanıt veremedi; çevrimdışı cevap kullanıldı.');
+
+/* ---------- metin yardımcıları ---------- */
+const plain=t=>String(t||'').replace(/\[\[([^\]]+)\]\]/g,'$1');
+const lawKeys=()=>Object.keys(LAW).join(', ');
+// Yapay zekâdan gelen metin: önce kaçışla, sonra yalnızca bilinen madde etiketlerini bağlantıya çevir.
+const LS=t=>L(esc(String(t||'')).replace(/\b(TCK|CMK|AY) (\d+)\b(?![^\[]*\]\])/g,(m,a,b)=>LAW[a+' '+b]?`[[${a} ${b}]]`:m).replace(/\[\[\[\[/g,'[[').replace(/\]\]\]\]/g,']]'));
+
+/* ---------- serbest sorgu ---------- */
+const ROLE_OF=(id,cs)=>id==='savci'?'savci':id==='avukat'?'avukat':id==='sanik'?'sanik':'tanik';
+function targets(cs){return ['sanik',...Object.keys(cs.people).filter(k=>k!=='sanik'),'savci','avukat'].filter((k,i,a)=>a.indexOf(k)===i&&who(k,cs))}
+function shortName(p){return p.n.replace(/^(Sanık|Müşteki|Tanık|Bilirkişi|İmar Müdürü|Av\.|Savcı)\s+/,'')}
+function roleTag(id,cs){const n=who(id,cs).n;return id==='savci'?'Savcı':id==='avukat'?'Müdafi':id==='sanik'?'Sanık':/Müşteki/.test(n)?'Müşteki':/Bilirkişi/.test(n)?'Bilirkişi':'Tanık'}
+const SUG={
+ sanik:['Olay günü tam olarak ne oldu?','Zararı gidermek için bir şey yaptınız mı?','Kollukta ifadenizi nasıl verdiniz?'],
+ tanik:['Olayı kendi gözünüzle gördünüz mü?','Zarar tam olarak ne kadar?','Sanıkla aranızda bir husumet var mı?'],
+ savci:['Mütalaanızın hukuki dayanağı nedir?','Hangi delile en çok güveniyorsunuz?'],
+ avukat:['Müvekkiliniz lehine hangi hükümler uygulanmalı?','Hangi delilin hukuka aykırı olduğunu düşünüyorsunuz?']
+};
+function offlineAnswer(cs,to,q){
+ const n=norm(q),role=ROLE_OF(to,cs);
+ let best=null,sc=0;
+ const pool=[...((KNOW[cs.id]||{})[to]||[]),...(ROLE[role]||[])];
+ pool.forEach(e=>{const h=e[0].filter(k=>n.includes(norm(k))).length;if(h>sc){sc=h;best=e}});
+ let a,clue=null,pts=0;
+ if(best){[,a,clue,pts]=best}else{const d=DEFAULTS[role]||DEFAULTS.tanik;a=d[hs(q)%d.length];pts=q.length>25?1:0}
+ let obj=null,note=null;
+ if(/değil mi\s*\??$/.test(n)||/\bdeğil mi\b/.test(n)){obj={by:role==='sanik'?'savci':'avukat',t:'İtiraz! Soru yönlendirici, cevabı içinde.'};note='Cevabı içinde olan yönlendirici sorular uygun değildir: [[CMK 201]].';pts=Math.max(0,pts-1)}
+ else if(role==='sanik'&&/(suçlu musun|itiraf|suçunu kabul|yalan söylüyorsun)/.test(n)){a='Müdafiim cevap vermememi söylüyor efendim. Susma hakkımı kullanıyorum.';note='Sanık kendini suçlayan beyana zorlanamaz; susma hakkı vardır: [[AY 38]], [[CMK 147]].';pts=0;clue=null}
+ else if(/(aptal|salak|rezil|utanmaz)/.test(n)){obj={by:role==='sanik'?'avukat':'savci',t:'İtiraz! Soru aşağılayıcı.'};note='Aşağılayıcı sorular uygun değildir: [[CMK 201]].';pts=0}
+ else if(best&&pts>=3)note='Kilit bir noktaya dokundunuz; cevap zapta geçti.';
+ else if(!best)note='Bu soru dosyaya yeni bir şey katmadı. Dosyadaki çelişkili noktaları sormayı deneyin.';
+ return {a,clue,pts,obj,note};
+}
+function buildPrompt(cs,to,q){
+ const p=who(to,cs),role=ROLE_OF(to,cs);
+ const said=cs.script.slice(0,S.at+1).filter(s=>!s.k||s.k==='obj').map(s=>`${who(s.w,cs).n}: ${plain(s.t)}`).join('\n');
+ const asked=cs.script.slice(0,S.at+1).filter(s=>s.k==='ask'&&s.w!=='hakim'&&S.ans[cs.script.indexOf(s)]!==undefined).map(s=>{const o=s.o[S.ans[cs.script.indexOf(s)]];return `Hâkim → ${who(s.w,cs).n}: ${o.q}\n${who(s.w,cs).n}: ${o.a}`}).join('\n');
+ const free=(S.free||[]).filter(f=>!f.pending).slice(-6).map(f=>`Hâkim → ${who(f.to,cs).n}: ${f.q}\n${who(f.to,cs).n}: ${f.a}`).join('\n');
+ const facts=((KNOW[cs.id]||{})[to]||[]).map(e=>'- '+e[1]).join('\n');
+ const roleRules={
+  sanik:'Sen sanıksın. Kendi bakış açından, dosyadaki olgularla tutarlı konuş. Kendini suçlayan bir cevaba zorlanırsan susma hakkını kullanabilirsin (AY 38). Mizahi karakterini koru.',
+  tanik:'Sen bu davada tanık/müşteki/bilirkişisin. Yalnızca kendi gördüğün, bildiğin şeyleri anlat. Sanığın suçlu olup olmadığına dair görüş bildirme; bilmediğin bir şeyi uydurma, "bilmiyorum" de. Mizahi karakterini koru.',
+  savci:'Sen Cumhuriyet savcısı Haşmet Demirkol’sun: iddia makamı, biraz gösterişli ve iddialı. Hukuki dayanakla, kısa konuş.',
+  avukat:'Sen sanık müdafii Av. Nazlı Kirazoğlu’sun: yaratıcı, zeki, müvekkilin lehine. Hukuki dayanakla, kısa konuş.'
+ }[role];
+ return `Türk ceza yargılamasını öğreten "Kürsü" adlı eğitici ve mizahi bir hâkim simülasyonu oyunundasın. Oyuncu hâkimdir ve duruşmada serbestçe soru soruyor. Sen şu kişiyi canlandırıyorsun: ${p.n}.
+${roleRules}
+
+DAVA: ${cs.title} (${cs.court}, ${cs.era})
+DOSYA: ${Object.entries(cs.file).map(([k,v])=>k+': '+plain(v)).join(' | ')}
+İDDİANAME: ${plain(cs.indictment)}
+DELİLLER: ${cs.evidence.map(e=>`${e.n}: ${e.d}${e.ok?'':' [HUKUKA AYKIRI YA DA İLGİSİZ; hükme esas alınamaz]'}`).join(' / ')}
+${facts?'BU KİŞİNİN BİLDİĞİ KESİN OLGULAR (bunlarla çelişme):\n'+facts:''}
+DURUŞMADA ŞİMDİYE KADAR:
+${said}
+${asked}
+${free}
+
+HÂKİMİN SORUSU (${p.n} kişisine): "${q}"
+
+Kurallar:
+- Türkçe, en çok 3 kısa cümle. Karakterine uygun, hafif komik ama dosyadaki olgularla tutarlı ol. Davanın sonucunu değiştirecek yeni olgu uydurma.
+- Doğru hükmü söyleme, hâkimi yönlendirme.
+- Kanun maddesi anarsan yalnızca şunlardan birini, "TCK 155" biçiminde yaz: ${lawKeys()}.
+- Sonra soruyu bir hukuk eğitmeni gözüyle değerlendir: Soru yönlendirici, aşağılayıcı, konu dışıysa ya da sanığı kendini suçlamaya zorluyorsa karşı taraf itiraz eder (CMK 201, AY 38). Hâkimin soruları genelde serbesttir; itirazı yalnızca gerçekten uygunsuz sorularda kullan.
+
+Tam olarak şu biçimde yanıt ver, başka bir şey yazma:
+CEVAP: <karakterin cevabı>
+ITIRAZ: <yok | savci: kısa itiraz cümlesi | avukat: kısa itiraz cümlesi>
+NOT: <hâkime tek cümlelik hukuki geri bildirim, gerekirse madde numarasıyla>
+IPUCU: <cevap davayla ilgili yeni ve önemli bir olgu ortaya koyduysa 12 kelimeyi geçmeyen özeti, yoksa yok>
+PUAN: <0-3 arası tam sayı: 0 uygunsuz ya da ilgisiz, 1 zayıf, 2 yararlı, 3 davanın kilit noktasını aydınlatan soru>`;
+}
+function parseAI(t){
+ const g=k=>{const m=new RegExp('^\\s*\\**'+k+'\\**\\s*:\\s*(.*)$','im').exec(t);return m?m[1].trim():''};
+ const cevap=(/CEVAP\s*:\s*([\s\S]*?)(?:\n\s*\**(ITIRAZ|İTİRAZ|NOT|IPUCU|İPUCU|PUAN)\**\s*:|$)/i.exec(t)||[])[1]||t;
+ let it=g('(?:ITIRAZ|İTİRAZ)'),obj=null;
+ const m=/^(savc[ıi]|avukat|müdafi)\s*[:\-–]\s*(.+)$/i.exec(it);
+ if(m)obj={by:/^savc/i.test(m[1])?'savci':'avukat',t:m[2]};
+ const clue=g('(?:IPUCU|İPUCU)');
+ return {a:cevap.trim().replace(/^["“]|["”]$/g,''),obj,note:g('NOT')||null,clue:/^yok\.?$/i.test(clue)||!clue?null:clue,pts:Math.max(0,Math.min(3,parseInt(g('PUAN'))||0))};
+}
+let freeCtl=null;
+async function askFree(){
+ const cs=C(),ta=document.getElementById('fq');const q=(ta?.value||'').trim();
+ if(!q||AI.busy)return;
+ const to=S.fto||'sanik';
+ S.free=S.free||[];const f={at:S.at,to,q,a:'',pending:1};S.free.push(f);const idx=S.free.length-1;
+ S.fdraft='';S.keepScroll=1;render();scrollToId('f'+idx);
+ const done=r=>{Object.assign(f,r,{pending:0});if(r.obj)sfx('obj');S.keepScroll=1;render();scrollToId('f'+idx)};
+ if(!AI.on()){setTimeout(()=>done(offlineAnswer(cs,to,q)),450);return}
+ AI.busy=true;freeCtl=new AbortController();
+ try{
+  const t=await AI.ask(buildPrompt(cs,to,q),{signal:freeCtl.signal,onText:({text})=>{const el=document.getElementById('fa'+idx);if(el){const c=(/CEVAP\s*:\s*([\s\S]*?)(\n\s*\**(ITIRAZ|İTİRAZ|NOT|IPUCU|İPUCU|PUAN)|$)/i.exec(text)||[])[1];if(c!=null){el.classList.add('typing');el.textContent=c.trim()}}}});
+  AI.busy=false;done({...parseAI(t),ai:1});
+ }catch(e){
+  AI.busy=false;
+  if(e?.code==='cancelled'){S.free.splice(idx,1);S.keepScroll=1;render()}
+  else{const r=offlineAnswer(cs,to,q);r.warn=errMsg(e);done(r)}
+ }finally{AI.busy=false;freeCtl=null;const b=document.getElementById('fsend');if(b)b.disabled=false}
+}
+function freeHtml(cs,f,i){
+ const p=who(f.to,cs);
+ let h=`<div class="say free q" id="f${i}">${avatar(P.hakim,'hakim')}<div class="bub"><b>Siz, Hâkim → ${esc(shortName(p))}</b>${esc(f.q)}</div></div>`;
+ if(f.obj){const o=who(f.obj.by,cs);h+=`<div class="say">${avatar(o,f.obj.by)}<div class="bub" style="border-color:var(--red2)"><b>${esc(o.n)} · itiraz</b>${LS(f.obj.t)}</div></div>`}
+ h+=`<div class="say free">${avatar(p,f.to)}<div class="bub"><b>${esc(p.n)}${f.ai?'<span class="ai-badge">YZ</span>':''}</b><span id="fa${i}">${f.pending?'<span class="thinking" aria-label="Düşünüyor"><i></i><i></i><i></i></span>':LS(f.a)}</span></div></div>`;
+ if(!f.pending&&(f.note||f.warn))h+=`<div class="fb ${f.pts>=2?'ok':f.pts===0?'no':'mid'}" style="margin-left:56px">${f.pts>=2?'<b>İsabetli soru.</b> ':''}${f.note?LS(f.note):''}${f.warn?`<div class="note">${esc(f.warn)}</div>`:''}</div>`;
+ return h;
+}
+function inquiry(){const fr=(S.free||[]).filter(f=>!f.pending);return {n:fr.length,pts:Math.min(10,fr.reduce((a,f)=>a+(f.pts||0),0)),clues:fr.filter(f=>f.clue).map(f=>({c:f.clue,to:f.to})).filter((x,i,a)=>a.findIndex(y=>norm(y.c)===norm(x.c))===i)}}
+function deskHtml(cs){
+ const to=S.fto||'sanik',role=ROLE_OF(to,cs),iq=inquiry();
+ return `<aside class="desk" id="desk" aria-label="Serbest sorgu">
+  <h3>Sorgu masası</h3><p class="sub">Dilediğiniz kişiye kendi sorunuzu sorun. Salondaki bir kişiye dokunarak da seçebilirsiniz. [[CMK 201]]</p>`.replace(/\[\[([^\]]+)\]\]/g,m=>L(m))+`
+  <div class="who" role="group" aria-label="Kime soracaksınız">${targets(cs).map(k=>{const p=who(k,cs);return `<button data-fto="${k}" class="${k===to?'on':''}" aria-pressed="${k===to}"><i style="border-color:${k==='avukat'?'#2fa36b':k==='savci'?'#c9384d':p.k||'#999'}">${portrait(p,k,cs.id)}</i>${esc(roleTag(k,cs))}</button>`}).join('')}</div>
+  <textarea id="fq" placeholder="${esc(shortName(who(to,cs)))} kişisine sorunuz… (Enter ile gönderin)" aria-label="Sorunuz">${esc(S.fdraft||'')}</textarea>
+  <div class="sug">${(SUG[role]||[]).map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <div class="foot"><span class="note">${iq.n} soru soruldu</span>
+   <span>${AI.busy?`<button class="btn alt sm" id="fstop">Durdur</button> `:''}<button class="btn gold" id="fsend" ${AI.busy?'disabled':''}>Sor</button></span></div>
+  <div class="meterrow"><span>Sorgu derinliği</span><div class="meter"><i style="width:${iq.pts*10}%"></i></div><b>${iq.pts}/10</b></div>
+  ${iq.clues.length?`<div class="clues"><h4>Zapta geçenler</h4><ul>${iq.clues.map(c=>`<li>${esc(c.c)} <span class="note">(${esc(roleTag(c.to,cs))})</span></li>`).join('')}</ul></div>`:''}
+  <div class="aiinfo"><i class="dot ${AI.on()?'on':''}" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${AI.on()?'var(--green2)':'var(--mute)'}"></i>${AI.on()?`Cevapları yapay zekâ üretiyor (${esc(AI.label())}).`:'Çevrimdışı mod: hazır cevaplar. <button class="lw" data-aiopen="1">Yapay zekâyı aç</button>'}</div>
+ </aside>`;
+}
+function scrollToId(id){requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:'nearest',behavior:'smooth'}))}
+
+/* ---------- salon sahnesi ---------- */
+function speakerAt(cs){
+ const last=(S.free||[]).filter(f=>f.at===S.at).slice(-1)[0];
+ if(last)return last.pending?'hakim':last.to;
+ const s=cs.script[Math.min(S.at,cs.script.length-1)];return s?.k==='ask'&&S.ans[S.at]!==undefined&&s.w!=='hakim'?s.w:s?.w||'hakim';
+}
+const PHASES=['Açılış ve kimlik [[CMK 191]]','Sorgu ve deliller','Mütalaa ve savunma [[CMK 216]]','Son söz'];
+function phaseOf(cs,i){const s=cs.script[i];const t=plain(s?.t||'');if(/Son sözüm/i.test(t))return 3;if(/Mütalaam|talep ederim/i.test(t)&&(s.w==='savci'||s.w==='avukat')&&i>cs.script.length/2)return 2;return i<=1?0:1}
+function stageHtml(cs){
+ const sp=speakerAt(cs),to=S.fto||'sanik';
+ const seat=(k,lbl)=>{const p=who(k,cs);if(!p)return '';const ask=k!=='hakim'&&k!=='katip';return `<button class="seat ${k===sp?'speaking':''} ${ask&&k===to?'target':''}" ${ask?`data-fto="${k}" aria-label="${esc(p.n)} kişisine soru sor"`:'disabled'}>${portrait(p,k,cs.id)}<span>${esc(lbl)}</span>${['hakim','katip'].includes(k)?'':`<small>${esc(shortName(p))}</small>`}</button>`};
+ const others=Object.keys(cs.people).filter(k=>k!=='sanik');
+ let ph=0;for(let i=0;i<=Math.min(S.at,cs.script.length-1);i++)ph=Math.max(ph,phaseOf(cs,i));
+ const pct=Math.round(Math.min(S.at,cs.script.length)/cs.script.length*100);
+ return `<div class="stage"><div class="motto">ADALET MÜLKÜN TEMELİDİR</div>
+  <div class="bench">${seat('katip','Zabıt kâtibi')}${seat('hakim','Hâkim')}${seat('savci','Savcı')}</div>
+  <div class="floor">${seat('avukat','Müdafi')}${seat('sanik','Sanık')}${others.map(k=>seat(k,roleTag(k,cs))).join('')}</div>
+  <div class="order"><span>Duruşma</span><div class="bar"><i style="width:${pct}%"></i></div><span>%${pct}</span></div></div>
+  <div class="phase">${PHASES.map((x,i)=>`<span class="${i===ph?'on':i<ph?'done':''}">${L(x)}</span>`).join('')}</div>`;
+}
+
+/* ---------- ses ---------- */
+let actx=null;
+function sfx(kind){
+ if(SAVE.mute)return;
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+  const knock=(at,f,v)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(f*.4,t+at+.12);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+.18);o.connect(g).connect(actx.destination);o.start(t+at);o.stop(t+at+.2)};
+  if(kind==='gavel'){knock(0,180,.5);knock(.22,170,.45)}
+  else if(kind==='verdict'){knock(0,190,.5);knock(.2,180,.5);knock(.4,160,.6)}
+  else if(kind==='obj'){knock(0,520,.15)}
+  else knock(0,300,.12);
+ }catch(e){}
+}
+
+/* ---------- yapay zekâ ayarları penceresi ---------- */
+const aimodal=document.getElementById('aimodal');
+function openAI(){
+ const b=document.getElementById('aibody');
+ b.innerHTML=`<p style="margin-top:0">Yapay zekâ açıkken tanıklar, sanık, savcı ve müdafi sorularınızı davanın dosyasına bağlı kalarak kendi sözleriyle cevaplar; dilerseniz yeni davalar da ürettirebilirsiniz.</p>
+ <div class="doc" style="margin:0 0 12px"><b>Durum:</b> ${esc(AI.on()?AI.label():'Çevrimdışı (hazır cevaplar)')}</div>
+ ${AI.sample?`<p class="note">Bu sayfa Claude içinde açıldı. İlk soruda Claude’u kullanmak için izin istenir; cevaplar sizin Claude kullanımınızdan düşer.</p>${AI.denied?'<p class="note">İzin verilmediği için çevrimdışı moddasınız. Sayfayı yenileyip yeniden deneyebilirsiniz.</p>':''}`:
+ `<label for="okey">OpenAI API anahtarı (isteğe bağlı)</label><input id="okey" type="password" autocomplete="off" placeholder="sk-…" value="${esc(AI.key())}">
+ <label for="omodel">Model</label><input id="omodel" value="${esc(AI.model())}">
+ <p class="note">Anahtar yalnızca bu tarayıcıda saklanır ve doğrudan OpenAI’ye gönderilir. Paylaşılan bir bilgisayarda kullanmayın.</p>
+ <div class="row2"><button class="btn" id="osave">Kaydet</button><button class="btn alt" id="oclear">Anahtarı sil</button></div>`}
+ <label class="chk" style="margin-top:16px"><input type="checkbox" id="mute" ${SAVE.mute?'':'checked'}><span>Ses efektleri (tokmak)</span></label>`;
+ aimodal.classList.add('open');aimodal.setAttribute('aria-hidden','false');
+ document.getElementById('osave')?.addEventListener('click',()=>{try{localStorage.setItem('kursu-openai',document.getElementById('okey').value.trim());localStorage.setItem('kursu-openai-model',document.getElementById('omodel').value.trim()||'gpt-4o-mini')}catch(e){}AI.pick();openAI();S.keepScroll=1;render()});
+ document.getElementById('oclear')?.addEventListener('click',()=>{try{localStorage.removeItem('kursu-openai')}catch(e){}AI.pick();openAI();S.keepScroll=1;render()});
+ document.getElementById('mute').addEventListener('change',e=>{SAVE.mute=!e.target.checked;persist()});
+}
+const closeAI=()=>{aimodal.classList.remove('open');aimodal.setAttribute('aria-hidden','true')};
+aimodal.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeAI()});
+document.getElementById('openAI').onclick=openAI;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
+
+/* ---------- gerekçe incelemesi (Yargıtay tetkik hâkimi) ---------- */
+function offlineReview(cs,txt){
+ const n=norm(txt),best=cs.charges.map(c=>c.o.find(x=>x.best)).filter(Boolean);
+ const refs=[...new Set(best.flatMap(b=>[...(b.l+' '+(b.fb||'')).matchAll(/\[\[([^\]]+)\]\]/g)].map(m=>m[1])))];
+ const hit=refs.filter(r=>n.includes(norm(r)));
+ const evd=/delil|tanık|bilirkişi|tutana|beyan|kayıt|kayd|rapor|tespit|yazı/.test(n),ex=/hukuka aykırı|dışla|esas alınma/.test(n);
+ let p=2+hit.length*2+(evd?2:0)+(ex?2:0)+(txt.length>220?1:0);p=Math.min(10,p);
+ const tips=[];if(!evd)tips.push('Hangi delillere dayandığınızı yazın');if(!ex)tips.push('dışladığınız delilleri ve nedenini belirtin');if(hit.length<refs.length)tips.push('uyguladığınız maddeleri ('+refs.filter(r=>!hit.includes(r)).join(', ')+') açıkça gösterin');
+ return {p,t:tips.length?`Gerekçe kısa kalmış. ${tips.join('; ')}. [[CMK 230]]`:'Gerekçe delilleri tartışıyor ve uygulanan maddeleri gösteriyor. Tetkik hâkimi not defterine “örnek” yazdı. [[CMK 230]]'};
+}
+async function reviewGerekce(){
+ const cs=C(),txt=(S.gerekce||'').trim();if(!txt)return;
+ S.rev={busy:1};S.keepScroll=1;render();
+ if(!AI.on()){S.rev=offlineReview(cs,txt);S.keepScroll=1;render();return}
+ const verdict=cs.charges.map((c,i)=>{const v=S.ver[i]||{};const o=c.o.find(x=>x.id===v.opt);return `${plain(c.n)}: ${plain(o?.l)}`}).join('; ');
+ const best=cs.charges.map(c=>plain(c.o.find(x=>x.best)?.l)).join('; ');
+ const prompt=`Türk ceza hukuku eğitim oyunu "Kürsü"de Yargıtay tetkik hâkimisin. Oyuncu hâkimin kısa gerekçesini CMK 230’a göre değerlendir.
+DAVA: ${cs.title}. İDDİANAME: ${plain(cs.indictment)}
+DELİLLER: ${cs.evidence.map(e=>`${e.n} (${e.ok?'hukuka uygun':'hukuka aykırı/ilgisiz'})`).join('; ')}
+OYUNCUNUN HÜKMÜ: ${verdict}
+EN İSABETLİ HÜKÜM (oyuncuya doğrudan söyleme, ölçü olarak kullan): ${best}
+GEREKÇE: """${txt.slice(0,2500)}"""
+En çok 3 cümleyle, saygılı ve hafif esprili bir tetkik notu yaz: delillerin tartışılması, dışlanan deliller, uygulanan maddeler ve ceza takdiri bakımından eksikleri söyle. Madde anarsan "TCK 155" biçiminde yaz.
+Yalnızca şu biçimde yanıt ver:
+NOT: <tetkik notu>
+PUAN: <0-10>`;
+ try{const t=await AI.ask(prompt);const m=/NOT\s*:\s*([\s\S]*?)(?:\n\s*PUAN|$)/i.exec(t);S.rev={p:Math.max(0,Math.min(10,parseInt((/PUAN\s*:\s*(\d+)/i.exec(t)||[])[1])||0)),t:(m?m[1]:t).trim(),ai:1}}
+ catch(e){S.rev={...offlineReview(cs,txt),warn:errMsg(e)}}
+ S.keepScroll=1;render();
+}
+
+/* ---------- yapay zekâ ile yeni dava ---------- */
+const GEN_IC=['doc','eye','pot','img','tv','phone','book'];
+const PAL=[['#7a4b2a','#e8d9b0'],['#3e5a7a','#9cc0e6'],['#5b2a7a','#d3a8ef'],['#2d5a4a','#9fe0c2'],['#7a2a5b','#f0a6d3'],['#4a3a2a','#e0c49a'],['#2a4a6b','#b5d3f0']];
+function validCase(c){
+ const lk=t=>String(t||'').replace(/\[\[([^\]]+)\]\]/g,(m,k)=>LAW[k]?m:k);
+ if(!c||typeof c!=='object'||!c.title||!c.people?.sanik||!Array.isArray(c.evidence)||!Array.isArray(c.script)||!Array.isArray(c.charges))return null;
+ const ppl={};Object.entries(c.people).slice(0,4).forEach(([k,v],i)=>{const id=String(k).replace(/[^a-z]/gi,'').toLowerCase()||('kisi'+i);if(['hakim','savci','avukat','katip'].includes(id))return;ppl[id]={n:String(v.n||v.name||id).slice(0,60),i:String(v.i||String(v.n||id)[0]).slice(0,3),c:PAL[(i+hs(c.title))%PAL.length][0],k:PAL[(i+hs(c.title))%PAL.length][1]}});
+ if(!ppl.sanik)return null;
+ const okW=w=>['hakim','savci','avukat',...Object.keys(ppl)].includes(w);
+ const script=c.script.filter(s=>s&&okW(s.w)).slice(0,16).map(s=>{
+  if(s.k==='obj'&&(s.c==='kabul'||s.c==='ret'))return {k:'obj',w:s.w,t:lk(s.t),c:s.c,why:lk(s.why)};
+  if(s.k==='ask'&&Array.isArray(s.o)&&s.o.length>=2)return {k:'ask',w:s.w,p:String(s.p||'Ne sorarsınız?'),o:s.o.slice(0,4).map(o=>({q:String(o.q),a:String(o.a),good:!!o.good,why:lk(o.why)}))};
+  return s.t?{w:s.w,t:lk(s.t)}:null}).filter(Boolean);
+ const charges=c.charges.slice(0,2).map(ch=>{const o=(ch.o||[]).slice(0,4).map((x,j)=>({id:'g'+j,l:lk(x.l),s:x.best?62:Math.max(5,Math.min(35,+x.s||15)),best:x.best?1:0,pub:Math.max(-8,Math.min(8,+x.pub||0)),press:String(x.press||'Mahkemeden şaşırtan karar'),fb:lk(x.fb)}));if(o.length<2)return null;if(!o.some(x=>x.best))o[0].best=1,o[0].s=62;else{let f=0;o.forEach(x=>{if(x.best){if(f)x.best=0,x.s=30;f=1}})}return {n:lk(ch.n),o}}).filter(Boolean);
+ if(script.length<4||!charges.length||c.evidence.length<2)return null;
+ const cc={id:'gen'+Date.now().toString(36),gen:1,title:String(c.title).slice(0,80),era:String(c.era||'Yapay zekâ davası'),tag:'Yapay zekâ',blurb:String(c.blurb||''),court:String(c.court||'Asliye Ceza Mahkemesi'),people:ppl,
+  file:Object.fromEntries(Object.entries(c.file||{}).slice(0,6).map(([k,v])=>[String(k),lk(v)])),indictment:lk(c.indictment),
+  evidence:c.evidence.slice(0,5).map(e=>({n:String(e.n),d:String(e.d),ok:!!e.ok,why:lk(e.why),ic:GEN_IC.includes(e.ic)?e.ic:'doc'})),
+  script,charges,lesson:lk(c.lesson)};
+ cc.script.splice(Math.min(3,cc.script.length),0,crowdEvent(cc.id));
+ return cc;
+}
+let genCtl=null;
+async function generateCase(){
+ if(!AI.on()||S.gen?.busy)return;
+ const theme=(document.getElementById('gtheme')?.value||'').trim();
+ S.gen={busy:1,theme,msg:'Savcılık iddianameyi yazıyor…'};render();
+ const ex={title:'…',era:'Yer, dönem · kaynak',blurb:'1-2 cümlelik komik özet',court:'… Asliye Ceza Mahkemesi',people:{sanik:{n:'Sanık …',i:'A'},tanik:{n:'Müşteki/Tanık …',i:'B'}},file:{Sanık:'…',Müşteki:'…','Sevk maddesi':'[[TCK 141]] Hırsızlık'},indictment:'…',evidence:[{n:'…',d:'…',ok:true,why:'… [[CMK 217]]',ic:'doc'}],script:[{w:'hakim',t:'Duruşma açıldı… [[CMK 191]]'},{w:'savci',t:'…'},{k:'obj',w:'avukat',t:'İtiraz! …',c:'kabul',why:'… [[CMK 201]]'},{k:'ask',w:'tanik',p:'Tanığa ne sorarsınız?',o:[{q:'…',a:'…',good:true,why:'…'},{q:'…',a:'…',good:false,why:'…'},{q:'…',a:'…',good:false,why:'…'}]},{w:'sanik',t:'Son sözüm: …'}],charges:[{n:'…',o:[{l:'Mahkûmiyet: … [[TCK 141]]',best:false,s:20,pub:4,press:'GAZETE MANŞETİ',fb:'…'},{l:'Beraat … [[CMK 223]]',best:true,pub:-2,press:'…',fb:'…'}]}],lesson:'…'};
+ const prompt=`"Kürsü" adlı Türkçe, eğitici ve mizahi hâkim simülasyonu için YENİ bir ceza davası yaz. ${theme?`Tema: ${theme}.`:'Tema: Türk tarihinden, halk anlatılarından ya da güncel medyatik olaylardan esinlenen hayalî, komik bir olay.'}
+Kurallar:
+- Gerçek ve yaşayan kişileri suçlama; tarihî/folklorik karakterler ya da hayalî kişiler kullan.
+- Türk hukukuna doğru uygula. Kanun maddelerini yalnızca şu listeden, [[TCK 155]] biçiminde an: ${lawKeys()}.
+- 4 delil: en az biri hukuka aykırı (ok:false) ya da ilgisiz olsun. ic: ${GEN_IC.join('|')}.
+- script 9-12 öğe: düz konuşmalar (w: hakim|savci|avukat|sanik|tanik), 2 itiraz (k:"obj", c:"kabul"|"ret", why), 2 soru sırası (k:"ask", 3 seçenek, tam biri good:true). Savcının mütalaası ("Mütalaam: …") ve sanığın son sözü ("Son sözüm: …") sonda olsun.
+- charges: 1 suçlama, 3-4 hüküm seçeneği, tam biri best:true; press alanı komik bir gazete manşeti.
+- Tüm metinler Türkçe, kısa ve esprili; hukuk dersi lesson alanında 2-3 cümle.
+Yalnızca bu yapıda tek bir JSON nesnesi döndür:
+${JSON.stringify(ex)}`;
+ genCtl=new AbortController();
+ const tick=setInterval(()=>{if(!S.gen?.busy)return;const m=['Savcılık iddianameyi yazıyor…','Tanıklar celp ediliyor…','Deliller dosyaya giriyor…','Müdafi itirazlarını hazırlıyor…','Kâtip zabıt kâğıdını takıyor…'];S.gen.msg=m[(m.indexOf(S.gen.msg)+1)%m.length];const el=document.getElementById('genmsg');if(el)el.textContent=S.gen.msg},4000);
+ try{
+  let t;
+  if(AI.mode==='claude'){t=await AI.sample.json(prompt,{signal:genCtl.signal,modelTier:'default',cache:false})}
+  else{const raw=await AI.ask(prompt,{signal:genCtl.signal});t=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))}
+  const cc=validCase(t);if(!cc)throw {code:'bad_case'};
+  SAVE.gen=[cc,...(SAVE.gen||[])].slice(0,6);persist();CASES.push(cc);S.gen=null;startCase(cc.id);
+ }catch(e){if(S.v==='home'){S.gen=e?.code==='cancelled'?null:{err:e?.code==='bad_case'||e?.code==='invalid_json'?'Üretilen dava eksik çıktı, bir kez daha deneyin.':errMsg(e),theme};S.keepScroll=1;render()}}
+ finally{clearInterval(tick);genCtl=null}
+}
+(SAVE.gen||[]).forEach(c=>{if(!CASES.some(x=>x.id===c.id))CASES.push(c)});
+
+/* ---------- olaylar ---------- */
+function updFin(ci){
+ const cs=C(),v=S.ver[ci],o=cs.charges[ci].o.find(x=>x.id===v.opt);
+ let f=v.base??o.pen.min;o.pen.mods.forEach(m=>{if(v.mods?.[m.id])f*=m.f});
+ const el=document.getElementById('fin'+ci);if(el)el.textContent=fmtM(f);
+ const lb=document.querySelector(`label[for=b${ci}]`);if(lb)lb.innerHTML=`<b>Temel ceza</b> ${L('[[TCK 61]]')}: ${fmtM(v.base??o.pen.min)}`;
+}
+function judgeEnabled(){
+ const cs=C();const b=document.querySelector('[data-judge]');if(!b)return;
+ b.disabled=!cs.charges.every((c,i)=>{const v=S.ver[i];const o=c.o.find(x=>x.id===v?.opt);return o&&(!o.pen||v.exec)});
+}
+app.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.law){openLaw(d.law);return}
+ if(d.aiopen){openAI();return}
+ if(d.fto){S.fto=d.fto;S.fdraft=document.getElementById('fq')?.value||'';S.keepScroll=1;render();document.getElementById('fq')?.focus({preventScroll:true});return}
+ if(d.sug){const ta=document.getElementById('fq');if(ta){ta.value=d.sug;S.fdraft=d.sug;ta.focus()}return}
+ if(t.id==='fsend'){if(document.getElementById('fq')?.value.trim()){t.disabled=true;askFree()}return}
+ if(t.id==='fstop'){freeCtl?.abort();return}
+ if(d.gen){generateCase();return}
+ if(d.genstop){genCtl?.abort();S.gen=null;render();return}
+ if(d.delgen){SAVE.gen=(SAVE.gen||[]).filter(c=>c.id!==d.delgen);delete SAVE.done[d.delgen];persist();const k=CASES.findIndex(c=>c.id===d.delgen);if(k>=0)CASES.splice(k,1);S.keepScroll=1;render();return}
+ if(d.review){reviewGerekce();return}
+ if(d.open){startCase(d.open);return}
+ if(d.home){S={v:'home'};render();return}
+ if(d.quiz){S={v:'quiz',q:{i:0,ok:0,a:null}};render();return}
+ if(d.qa!==undefined){const j=+d.qa;S.q.a=j;if(j===QUIZ[S.q.i][2])S.q.ok++;S.keepScroll=1;render();return}
+ if(d.qn){S.q.i++;S.q.a=null;render();return}
+ if(d.step!==undefined){S.step=+d.step;render();return}
+ if(d.ev!==undefined){S.ev[d.ev]=d.v;S.keepScroll=1;render();return}
+ if(d.obj!==undefined){S.ans[d.obj]=d.v;sfx('gavel');S.keepScroll=1;render();return}
+ if(d.ask!==undefined){S.ans[d.ask]=+d.v;const it=C().script[+d.ask];if(it.o[+d.v].gavel)sfx('gavel');else sfx('tap');S.keepScroll=1;render();return}
+ if(d.next){advance(false);return}
+ if(d.skip){advance(true);return}
+ if(d.judge){
+  const cs=C();const r=caseScore(cs,S);
+  const pub=r.ch.reduce((a,c)=>a+(c.o.pub||0),0);
+  S.res={...r,iq:inquiry()};sfx('verdict');if(S.gerekce?.trim()&&!AI.on())S.rev=offlineReview(cs,S.gerekce);const prev=SAVE.done[cs.id];
+  if(!prev||r.pct>=prev.pct)SAVE.done[cs.id]={pct:r.pct,yg:r.yg,pub};persist();
+  S.step=4;render();return}
+});
+function advance(skip){
+ const cs=C();
+ do{S.at++;}while(skip&&S.at<cs.script.length&&!cs.script[S.at].k);
+ S.keepScroll=1;render();
+ const log=document.getElementById('log');if(log&&log.lastElementChild)log.lastElementChild.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+app.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.ch!==undefined){const ci=+d.ch;const old=S.ver[ci]||{};S.ver[ci]={opt:t.value,base:undefined,mods:{},exec:undefined};if(old.opt!==t.value){S.keepScroll=1;render()}return}
+ if(d.mod!==undefined){const ci=+d.mod;S.ver[ci].mods[t.value]=t.checked;updFin(ci);return}
+ if(d.exec!==undefined){S.ver[+d.exec].exec=t.value;judgeEnabled();return}
+});
+app.addEventListener('input',e=>{if(e.target.id==='fq'){S.fdraft=e.target.value;return}if(e.target.id==='gerekce'){S.gerekce=e.target.value;return}if(e.target.id==='gtheme'){S.gen={...(S.gen||{}),theme:e.target.value,err:null};return}const d=e.target.dataset;if(d.base!==undefined){const ci=+d.base;S.ver[ci].base=+e.target.value;updFin(ci)}});
+
+/* ---------- başlat ---------- */
+app.addEventListener('keydown',e=>{if(e.target.id==='fq'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('fsend')?.click()}});
+document.getElementById('fab').onclick=()=>{document.getElementById('desk')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.getElementById('fq')?.focus({preventScroll:true}),400)};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
+render();
+AI.init().then(()=>{if(S.v==='home'||(S.v==='case'&&S.step===2)){S.keepScroll=1;render()}});
+}
+</script>
+</body>
+</html>

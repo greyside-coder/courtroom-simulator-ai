@@ -1016,8 +1016,8 @@ function stVerdict(cs){
  <div class="charge gerekce"><h3>Gerekçe <span class="note" style="font-weight:400">(isteğe bağlı)</span></h3>
   <p class="note" style="margin-top:0">Hangi delillere dayandığınızı, hangilerini neden dışladığınızı ve uyguladığınız maddeleri kısaca yazın: ${L('[[CMK 230]]')}. Sonuç ekranında Yargıtay tetkik hâkimi değerlendirir.</p>
   <textarea id="gerekce" placeholder="Örn. Müştekinin beyanı ve iade tutanağı birlikte değerlendirildiğinde…">${esc(S.gerekce||'')}</textarea></div>
- <div class="navrow"><button class="btn alt" data-step="2">Duruşma tutanağı</button><button class="btn gold gavel" data-judge="1"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><rect x="5" y="4" width="12" height="6" rx="2" fill="#2a1a10"/><rect x="10" y="9" width="2.4" height="11" rx="1" fill="#2a1a10"/></g></svg>Hükmü açıkla</button></div>
- <p class="note" id="judgehint" style="text-align:right;margin:8px 0 0" aria-live="polite">${esc(missing(cs)||'')}</p>`;
+ <div id="jmsg" aria-live="polite"></div>
+ <div class="navrow"><button class="btn alt" data-step="2">Duruşma tutanağı</button><button class="btn gold gavel" data-judge="1"><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-35 12 12)"><rect x="5" y="4" width="12" height="6" rx="2" fill="#2a1a10"/><rect x="10" y="9" width="2.4" height="11" rx="1" fill="#2a1a10"/></g></svg>Hükmü açıkla</button></div>`;
 }
 
 function penBox(p,ci,v){
@@ -1394,13 +1394,10 @@ function updFin(ci){
  const el=document.getElementById('fin'+ci);if(el)el.textContent=fmtM(f);
  const lb=document.querySelector(`label[for=b${ci}]`);if(lb)lb.innerHTML=`<b>Temel ceza</b> ${L('[[TCK 61]]')}: ${fmtM(v.base??o.pen.min)}`;
 }
-function missing(cs){
- for(let i=0;i<cs.charges.length;i++){const c=cs.charges[i],v=S.ver[i],o=c.o.find(x=>x.id===v?.opt),n=plain(c.n);
-  if(!o)return `Hükmü açıklamak için önce “${n}” için bir hüküm türü seçin.`;
-  if(o.pen&&!v.exec)return `“${n}” için mahkûmiyet seçtiniz: aşağıdaki “İnfaz şekli” bölümünden birini (HAGB, erteleme, adli para cezası ya da infaz) seçin.`}
- return null;
+function judgeEnabled(){
+ const cs=C();const b=document.querySelector('[data-judge]');if(!b)return;
+ const m=document.getElementById('jmsg');if(m)m.innerHTML='';
 }
-function judgeEnabled(){const h=document.getElementById('judgehint');if(h){h.textContent=missing(C())||'';h.style.color=''}}
 app.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.law){openLaw(d.law);return}
@@ -1425,7 +1422,9 @@ app.addEventListener('click',e=>{
  if(d.next){advance(false);return}
  if(d.skip){advance(true);return}
  if(d.judge){
-  const cs=C();const ms=missing(cs);if(ms){const h=document.getElementById('judgehint');if(h){h.textContent=ms;h.style.color='var(--bad)';h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake')}const k=cs.charges.findIndex((c,i)=>{const v=S.ver[i],o=c.o.find(x=>x.id===v?.opt);return !o||(o.pen&&!v.exec)});document.querySelectorAll('.charge')[k]?.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const cs=C();
+  const miss=[];cs.charges.forEach((c,i)=>{const v=S.ver[i];const o=c.o.find(x=>x.id===v?.opt);if(!o)miss.push(`“${plain(c.n)}” için hüküm türünü seçin`);else if(o.pen&&!v.exec)miss.push(`“${plain(c.n)}” için cezanın infaz şeklini seçin (HAGB, erteleme, adli para cezası ya da infaz)`)});
+  if(miss.length){const m=document.getElementById('jmsg');if(m){m.innerHTML=`<div class="fb no"><b>Hüküm henüz tamamlanmadı.</b> ${miss.map(esc).join('; ')}. Gerekçe isteğe bağlıdır, boş da bırakabilirsiniz.</div>`;m.scrollIntoView({block:'center',behavior:'smooth'})}return}
   const r=caseScore(cs,S);
   const pub=r.ch.reduce((a,c)=>a+(c.o.pub||0),0);
   S.res={...r,iq:inquiry()};sfx('verdict');if(S.gerekce?.trim()&&!AI.on())S.rev=offlineReview(cs,S.gerekce);const prev=SAVE.done[cs.id];

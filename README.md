@@ -6,8 +6,9 @@
 
 Neler var:
 
+* **Hâkimin gözünden salon:** Çizgi film tarzı mahkeme salonu; masadaki dava dosyası, delil zarfı, kanun kitabı, soru tableti ve tokmak dokununca açılır. Konuşan kişi kürsüye gelir, sözleri balonda görünür. Bütün çizimler sayfanın içindeki özgün SVG’lerdir. Yarım kalan duruşma tarayıcıda saklanır (“Devam et”).
 * **6 hazır dava** (Nasreddin Hoca’nın kazanı, Karagöz–Hacivat hakaret davası, Hezarfen’in uçuşu, Keloğlan’ın elmaları, Kaf Dağı turu, helikopter pistli kaçak kat) ve yapay zekâ açıksa **yeni dava üretici**.
-* **Serbest sorgu masası:** Sanığa, tanığa/müştekiye/bilirkişiye, savcıya ve müdafiye kendi sorunuzu yazın. Yönlendirici ya da aşağılayıcı sorulara karşı taraf itiraz eder ([CMK 201](https://www.mevzuat.gov.tr)), sanık susma hakkını kullanabilir, önemli cevaplar “zapta geçer” ve sorgu derinliği puanlanır.
+* **Soru tableti:** Sanığa, tanığa/müştekiye/bilirkişiye, savcıya ve müdafiye kendi sorunuzu yazın. Yönlendirici ya da aşağılayıcı sorulara karşı taraf itiraz eder ([CMK 201](https://www.mevzuat.gov.tr)), sanık susma hakkını kullanabilir, önemli cevaplar “zapta geçer” ve sorgu derinliği puanlanır.
 * **Gerçekçi usul:** CMK 191’den son söze kadar duruşma akışı, salonda düzen (CMK 203), delil yasakları (AY 38, CMK 148, 206, 217), itirazlar, vasıf değişikliği (CMK 226), ceza hesabı (TCK 61, 62, 168…), HAGB/erteleme/adli para cezası, gerekçe (CMK 230), Yargıtay incelemesi ve gazete manşetleri.
 * **Yapay zekâ (isteğe bağlı):** Sayfa Claude içinde yayınlandığında cevaplar oyuncunun kendi Claude hesabıyla üretilir. Dosya doğrudan açıldığında “Yapay zekâ” düğmesinden bir OpenAI anahtarı girilebilir (Python sürümüyle aynı sağlayıcı; anahtar yalnızca tarayıcıda saklanır). Yapay zekâ yoksa oyun hazır cevaplarla çevrimdışı çalışır.
 * Tanık cevaplarındaki kurallar Python sürümündeki `WitnessAgent` isteminden uyarlandı: yalnızca kendi bildiğini anlatır, suçluluk hakkında görüş vermez, olgu uydurmaz.
